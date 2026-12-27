@@ -55,6 +55,7 @@ class _EntriesPageState extends State<EntriesPage> {
         return Scaffold(
           extendBodyBehindAppBar: true,
           appBar: AppTopBar(
+            title: 'Your vault',
             actions: [
               AppTopBarAction(
                 icon: FluentIcons.lock_closed_24_regular,
