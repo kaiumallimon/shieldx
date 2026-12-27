@@ -9,10 +9,18 @@ import 'package:shieldx/src/rust/api/vault_api.dart' as rust;
 /// Live TOTP code for one entry: grouped digits, countdown, tap to copy.
 /// The secret never leaves Rust; only the current code is fetched.
 class TotpCodeView extends StatefulWidget {
-  const TotpCodeView({super.key, required this.entryId, this.fontSize = 28});
+  const TotpCodeView({
+    super.key,
+    required this.entryId,
+    this.fontSize = 28,
+    this.expanded = false,
+  });
 
   final String entryId;
   final double fontSize;
+
+  /// Code left, countdown pushed to the far right.
+  final bool expanded;
 
   @override
   State<TotpCodeView> createState() => _TotpCodeViewState();
@@ -84,7 +92,7 @@ class _TotpCodeViewState extends State<TotpCodeView> {
       behavior: HitTestBehavior.opaque,
       onTap: _copy,
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: widget.expanded ? MainAxisSize.max : MainAxisSize.min,
         children: [
           Text(
             _grouped,
@@ -96,7 +104,7 @@ class _TotpCodeViewState extends State<TotpCodeView> {
               color: expiring ? const Color(0xFFFF453A) : null,
             ),
           ),
-          const SizedBox(width: 12),
+          if (widget.expanded) const Spacer() else const SizedBox(width: 12),
           SizedBox(
             width: 22,
             height: 22,

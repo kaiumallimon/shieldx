@@ -10,16 +10,6 @@ import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart
 class TotpPage extends StatelessWidget {
   const TotpPage({super.key});
 
-  static const _tints = [
-    Color(0xFF22C55E),
-    Color(0xFF0A84FF),
-    Color(0xFFBF5AF2),
-    Color(0xFFFF9F0A),
-    Color(0xFFFF375F),
-    Color(0xFF64D2FF),
-    Color(0xFFFFD60A),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -89,7 +79,7 @@ class TotpPage extends StatelessWidget {
                                 Divider(
                                   height: 1,
                                   thickness: 1,
-                                  indent: 64,
+                                  indent: 18,
                                   color: theme.colorScheme.onSurface.withValues(
                                     alpha: 0.08,
                                   ),
@@ -121,60 +111,27 @@ class TotpPage extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, VaultEntrySummary entry) {
-    final title = entry.title.trim();
-    final initial = title.isEmpty ? '?' : title.characters.first.toUpperCase();
-    final tint = _tints[title.hashCode.abs() % _tints.length];
+    final theme = Theme.of(context);
+    final label = entry.username.trim().isEmpty
+        ? entry.title
+        : '${entry.title}: ${entry.username}';
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      child: Row(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: tint.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Center(
-              child: Text(
-                initial,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: tint,
-                ),
-              ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  entry.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (entry.username.isNotEmpty)
-                  Text(
-                    entry.username,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Theme.of(context).colorScheme.onSurface
-                          .withValues(alpha: 0.55),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          TotpCodeView(entryId: entry.id, fontSize: 20),
+          const SizedBox(height: 6),
+          TotpCodeView(entryId: entry.id, fontSize: 34, expanded: true),
         ],
       ),
     );
