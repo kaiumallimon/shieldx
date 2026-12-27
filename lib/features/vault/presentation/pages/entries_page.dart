@@ -75,69 +75,156 @@ class _EntriesPageState extends State<EntriesPage> {
           ),
           body: SafeArea(
             bottom: false,
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 66, 16, 4),
-                  child: TextField(
-                    onChanged: (value) => setState(() => _query = value),
-                    style: const TextStyle(fontSize: 14),
-                    decoration: InputDecoration(
-                      hintText: 'Search entries',
-                      prefixIcon: const Icon(
-                        FluentIcons.search_24_regular,
-                        size: 20,
-                      ),
-                      filled: true,
-                      fillColor: const Color(0xFF767680)
-                          .withValues(alpha: isDark ? 0.24 : 0.12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(999),
-                        borderSide: BorderSide.none,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(999),
-                        borderSide: BorderSide.none,
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(999),
-                        borderSide: BorderSide.none,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 66, 16, 120),
+                  children: [
+                    Text(
+                      'Your vault',
+                      style: Theme.of(context).textTheme.displaySmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      allEntries.length == 1
+                          ? '1 entry · Locked with Argon2id'
+                          : '${allEntries.length} entries · Locked with Argon2id',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Theme.of(context).colorScheme.onSurface
+                            .withValues(alpha: 0.55),
                       ),
                     ),
-                  ),
-                ),
-                Expanded(
-                  child: entries.isEmpty
-                      ? Center(
-                          child: Text(
-                            allEntries.isEmpty
-                                ? 'Your vault is empty.\nAdd your first entry.'
-                                : 'No entries match your search.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.grey.shade400,
-                              height: 1.5,
-                            ),
-                          ),
-                        )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
-                          itemCount: entries.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 10),
-                          itemBuilder: (context, index) => EntryTile(
-                            entry: entries[index],
-                            onTap: () => context.read<VaultBloc>().add(
-                              VaultEntryOpened(entries[index].id),
-                            ),
+                    const SizedBox(height: 16),
+                    TextField(
+                      onChanged: (value) => setState(() => _query = value),
+                      style: const TextStyle(fontSize: 14),
+                      decoration: InputDecoration(
+                        hintText: 'Search entries',
+                        prefixIcon: const Icon(
+                          FluentIcons.search_24_regular,
+                          size: 20,
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFF767680)
+                            .withValues(alpha: isDark ? 0.24 : 0.12),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(999),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(999),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(999),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    if (entries.isEmpty)
+                      _emptyState(context, allEntries.isEmpty)
+                    else ...[
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, bottom: 8),
+                        child: Text(
+                          query.isEmpty ? 'ALL ENTRIES' : 'RESULTS',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.6,
+                            color: Theme.of(context).colorScheme.onSurface
+                                .withValues(alpha: 0.45),
                           ),
                         ),
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surface,
+                          borderRadius: BorderRadius.circular(26),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(26),
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < entries.length; i++) ...[
+                                if (i > 0)
+                                  Divider(
+                                    height: 1,
+                                    thickness: 1,
+                                    indent: 64,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface
+                                        .withValues(alpha: 0.08),
+                                  ),
+                                EntryTile(
+                                  entry: entries[i],
+                                  onTap: () => context.read<VaultBloc>().add(
+                                    VaultEntryOpened(entries[i].id),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _emptyState(BuildContext context, bool vaultEmpty) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 64),
+      child: Column(
+        children: [
+          Container(
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              FluentIcons.shield_24_regular,
+              size: 32,
+              color: theme.colorScheme.primary,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            vaultEmpty ? 'Your vault is empty' : 'No matches',
+            style: theme.textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            vaultEmpty
+                ? 'Add your first entry to get started.'
+                : 'No entries match your search.',
+            style: TextStyle(
+              fontSize: 13,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+            ),
+          ),
+          if (vaultEmpty) ...[
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: () => showAddEntrySheet(context),
+              child: const Text('Add entry'),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
