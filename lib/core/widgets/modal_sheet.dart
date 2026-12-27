@@ -48,7 +48,7 @@ class _ModalSheet extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             Container(
               width: 40,
               height: 5,
@@ -59,7 +59,7 @@ class _ModalSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Flexible(child: child),
           ],
         ),
