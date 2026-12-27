@@ -49,7 +49,7 @@ class _GlassModal extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: 10),
+                const SizedBox(height: 18),
                 Container(
                   width: 40,
                   height: 5,
