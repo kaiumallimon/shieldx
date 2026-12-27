@@ -45,23 +45,6 @@ class VaultHero extends StatelessWidget {
         borderRadius: BorderRadius.circular(32),
         child: Stack(
           children: [
-            // Concentric rings radiating from the shield, top right.
-            for (final size in [320.0, 240.0, 170.0])
-              Positioned(
-                right: -size / 2 + 44,
-                top: -size / 2 + 44,
-                child: Container(
-                  width: size,
-                  height: size,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: blue.withValues(alpha: isDark ? 0.16 : 0.22),
-                      width: 1,
-                    ),
-                  ),
-                ),
-              ),
             Positioned(
               right: 18,
               top: 18,
