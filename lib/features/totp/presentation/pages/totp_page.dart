@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
 import 'package:shieldx/features/totp/presentation/widgets/totp_code_view.dart';
+import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
+import 'package:shieldx/features/vault/domain/repositories/vault_repository.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
 
@@ -76,7 +78,7 @@ class TotpPage extends StatelessWidget {
                                     alpha: 0.08,
                                   ),
                                 ),
-                              _row(context, entries[i]),
+                              _dismissibleRow(context, entries[i]),
                             ],
                           ],
                         ),
@@ -90,6 +92,96 @@ class TotpPage extends StatelessWidget {
         );
       },
     );
+  }
+
+  Widget _dismissibleRow(BuildContext context, VaultEntrySummary entry) {
+    return Dismissible(
+      key: ValueKey(entry.id),
+      background: Container(
+        color: const Color(0xFF007AFF),
+        alignment: Alignment.centerLeft,
+        padding: const EdgeInsets.only(left: 22),
+        child: const Icon(
+          FluentIcons.edit_24_regular,
+          color: Colors.white,
+          size: 24,
+        ),
+      ),
+      secondaryBackground: Container(
+        color: const Color(0xFFFF3B30),
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 22),
+        child: const Icon(
+          FluentIcons.delete_24_regular,
+          color: Colors.white,
+          size: 24,
+        ),
+      ),
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.startToEnd) {
+          final details = await context.read<VaultRepository>().getEntry(
+            entry.id,
+          );
+          if (context.mounted && details != null) {
+            await showEditEntrySheet(context, details, titleUsernameOnly: true);
+          }
+          return false;
+        }
+        return _confirmDelete(context, entry);
+      },
+      onDismissed: (_) {
+        context.read<VaultBloc>().add(VaultEntryDeleted(entry.id));
+      },
+      child: _row(context, entry),
+    );
+  }
+
+  Future<bool> _confirmDelete(
+    BuildContext context,
+    VaultEntrySummary entry,
+  ) async {
+    final result = await showModalSheet<bool>(
+      context: context,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Delete ${entry.title}?',
+              style: Theme.of(sheetContext).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'This removes the entry and its one-time code from your vault.',
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.4,
+                color: Theme.of(sheetContext).colorScheme.onSurface
+                    .withValues(alpha: 0.6),
+              ),
+            ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: () => Navigator.pop(sheetContext, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFD70015),
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Delete'),
+            ),
+            const SizedBox(height: 10),
+            TextButton(
+              onPressed: () => Navigator.pop(sheetContext, false),
+              child: const Text('Cancel'),
+            ),
+          ],
+        ),
+      ),
+    );
+    return result ?? false;
   }
 
   Widget _row(BuildContext context, VaultEntrySummary entry) {

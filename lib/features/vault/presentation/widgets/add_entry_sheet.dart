@@ -30,13 +30,17 @@ Future<void> showAddEntrySheet(
 
 Future<void> showEditEntrySheet(
   BuildContext context,
-  VaultEntryDetails existing,
-) async {
+  VaultEntryDetails existing, {
+  bool titleUsernameOnly = false,
+}) async {
   final bloc = context.read<VaultBloc>();
 
   final entry = await showModalSheet<NewVaultEntry>(
     context: context,
-    builder: (_) => _AddEntrySheet(existing: existing),
+    builder: (_) => _AddEntrySheet(
+      existing: existing,
+      titleUsernameOnly: titleUsernameOnly,
+    ),
   );
 
   if (entry != null && entry.title.trim().isNotEmpty) {
@@ -49,11 +53,13 @@ class _AddEntrySheet extends StatefulWidget {
     this.existing,
     this.initialPassword,
     this.totpOnly = false,
+    this.titleUsernameOnly = false,
   });
 
   final VaultEntryDetails? existing;
   final String? initialPassword;
   final bool totpOnly;
+  final bool titleUsernameOnly;
 
   @override
   State<_AddEntrySheet> createState() => _AddEntrySheetState();
@@ -182,7 +188,7 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
             label: 'Username',
             hintText: 'Enter username or email',
           ),
-          if (!widget.totpOnly) ...[
+          if (!widget.totpOnly && !widget.titleUsernameOnly) ...[
             const SizedBox(height: 12),
             AppTextField(
               controller: _password,
@@ -212,68 +218,71 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
               keyboardType: TextInputType.url,
             ),
           ],
-          const SizedBox(height: 16),
-          Text(
-            'Category',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurface
-                  .withValues(alpha: 0.65),
+          if (!widget.titleUsernameOnly) ...[
+            const SizedBox(height: 16),
+            Text(
+              'Category',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: Theme.of(context).colorScheme.onSurface
+                    .withValues(alpha: 0.65),
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SlidingPills(
-              items: [
-                const SlidingPillItem(label: 'None'),
-                for (final category in vaultCategories)
-                  SlidingPillItem(label: category),
+            const SizedBox(height: 8),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SlidingPills(
+                items: [
+                  const SlidingPillItem(label: 'None'),
+                  for (final category in vaultCategories)
+                    SlidingPillItem(label: category),
+                ],
+                selectedIndex: _category.isEmpty
+                    ? 0
+                    : 1 + vaultCategories.indexOf(_category),
+                onChanged: (index) => setState(
+                  () =>
+                      _category = index == 0 ? '' : vaultCategories[index - 1],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(
+                  _favourite
+                      ? FluentIcons.star_24_filled
+                      : FluentIcons.star_24_regular,
+                  size: 20,
+                  color: _favourite
+                      ? const Color(0xFFFF9F0A)
+                      : Theme.of(context).colorScheme.onSurface
+                            .withValues(alpha: 0.5),
+                ),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text('Favourite', style: TextStyle(fontSize: 15)),
+                ),
+                CupertinoSwitch(
+                  value: _favourite,
+                  onChanged: (value) => setState(() => _favourite = value),
+                ),
               ],
-              selectedIndex: _category.isEmpty
-                  ? 0
-                  : 1 + vaultCategories.indexOf(_category),
-              onChanged: (index) => setState(
-                () => _category = index == 0 ? '' : vaultCategories[index - 1],
-              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Icon(
-                _favourite
-                    ? FluentIcons.star_24_filled
-                    : FluentIcons.star_24_regular,
-                size: 20,
-                color: _favourite
-                    ? const Color(0xFFFF9F0A)
-                    : Theme.of(context).colorScheme.onSurface
-                          .withValues(alpha: 0.5),
-              ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Text('Favourite', style: TextStyle(fontSize: 15)),
-              ),
-              CupertinoSwitch(
-                value: _favourite,
-                onChanged: (value) => setState(() => _favourite = value),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _totpSecret,
-            label: '2FA secret (TOTP)',
-            errorText: _totpError,
-            onChanged: (_) {
-              if (_totpError != null) setState(() => _totpError = null);
-            },
-            hintText: 'Base32 secret from the site',
-            prefixIcon: FluentIcons.shield_keyhole_24_regular,
-          ),
-          if (!widget.totpOnly) ...[
+            const SizedBox(height: 12),
+            AppTextField(
+              controller: _totpSecret,
+              label: '2FA secret (TOTP)',
+              errorText: _totpError,
+              onChanged: (_) {
+                if (_totpError != null) setState(() => _totpError = null);
+              },
+              hintText: 'Base32 secret from the site',
+              prefixIcon: FluentIcons.shield_keyhole_24_regular,
+            ),
+          ],
+          if (!widget.totpOnly && !widget.titleUsernameOnly) ...[
             const SizedBox(height: 12),
             AppTextField(
               controller: _notes,
