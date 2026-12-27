@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:shieldx/core/security/biometric_unlock.dart';
 import 'package:shieldx/features/vault/data/datasources/vault_local_data_source.dart';
 import 'package:shieldx/src/rust/api/vault_api.dart' as rust;
 
@@ -275,6 +276,9 @@ class SyncService {
         await _vault.unlockVault(masterPassword);
         return SyncOutcome.pulled;
       } catch (_) {
+        // The pulled vault opens with a different password than the
+        // one entered, so the biometric-stored copy is stale too.
+        await BiometricUnlock.disable();
         return SyncOutcome.pulledNeedsUnlock;
       }
     }
