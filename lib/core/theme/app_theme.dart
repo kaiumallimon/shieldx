@@ -8,9 +8,7 @@ abstract final class AppTheme {
 
   static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
-    final background = isDark
-        ? const Color(0xFF0A0A0B)
-        : const Color(0xFFF5F5F7);
+    final background = isDark ? Colors.black : const Color(0xFFF2F2F7);
     final surface = isDark ? const Color(0xFF1C1C1E) : Colors.white;
     final border = isDark ? const Color(0xFF26262A) : const Color(0xFFE2E2E7);
 
@@ -38,13 +36,22 @@ abstract final class AppTheme {
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(shape: const StadiumBorder()),
+        style: ElevatedButton.styleFrom(
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(shape: const StadiumBorder()),
+        style: OutlinedButton.styleFrom(
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(shape: const StadiumBorder()),
+        style: TextButton.styleFrom(
+          shape: const StadiumBorder(),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        ),
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         shape: StadiumBorder(),
@@ -57,7 +64,7 @@ abstract final class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(999),
           ),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
     );
