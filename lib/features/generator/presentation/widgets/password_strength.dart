@@ -24,10 +24,10 @@ class PasswordStrength extends StatelessWidget {
   Widget build(BuildContext context) {
     final score = _score;
     final (label, color) = switch (score) {
-      4 => ('Excellent', const Color(0xFF30D158)),
-      3 => ('Strong', const Color(0xFF64D2FF)),
-      2 => ('Fair', const Color(0xFFFF9F0A)),
-      1 => ('Weak', const Color(0xFFFF453A)),
+      4 => ('Excellent', const Color(0xFF1F8A3D)),
+      3 => ('Strong', const Color(0xFF0077B6)),
+      2 => ('Fair', const Color(0xFFE86A00)),
+      1 => ('Weak', const Color(0xFFD70015)),
       _ => ('', Colors.transparent),
     };
     return Row(
