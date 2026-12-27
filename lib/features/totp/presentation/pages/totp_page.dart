@@ -243,15 +243,29 @@ class _TotpPageState extends State<TotpPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-            ),
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                  ),
+                ),
+              ),
+              if (entry.favourite) ...[
+                const SizedBox(width: 6),
+                const Icon(
+                  FluentIcons.star_24_filled,
+                  size: 16,
+                  color: Color(0xFFFF9F0A),
+                ),
+              ],
+            ],
           ),
           const SizedBox(height: 6),
           TotpCodeView(entryId: entry.id, fontSize: 34, expanded: true),
