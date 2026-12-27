@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/security/biometric_unlock.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
+import 'package:shieldx/core/widgets/app_loading.dart';
 import 'package:shieldx/core/widgets/app_snack_bar.dart';
 import 'package:shieldx/features/sync/data/sync_service.dart';
 import 'package:shieldx/features/vault/data/datasources/vault_local_data_source.dart';
@@ -26,13 +27,9 @@ class VaultGatePage extends StatelessWidget {
       listener: (context, state) => context.go(AppRoutes.vault),
       builder: (context, state) {
         return switch (state) {
-          VaultLoading() => const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          ),
+          VaultLoading() => const Scaffold(body: Center(child: AppLoading())),
           VaultLocked() => _LockedView(state: state),
-          VaultUnlocked() => const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          ),
+          VaultUnlocked() => const Scaffold(body: Center(child: AppLoading())),
         };
       },
     );
@@ -434,7 +431,7 @@ class _LockedViewState extends State<_LockedView> {
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: AppLoading(size: 22),
                         )
                       : const Icon(FluentIcons.cloud_sync_24_regular, size: 20),
                   label: 'Sign in',
@@ -463,7 +460,7 @@ class _LockedViewState extends State<_LockedView> {
     final exists = widget.state.exists;
     final error = _localError ?? widget.state.error;
     if (!exists && _onboardingSeen == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: Center(child: AppLoading()));
     }
     if (!exists && _onboardingSeen == false) return _onboarding(context);
     if (!exists && _mode == 'welcome') return _welcome(context);
@@ -558,10 +555,7 @@ class _LockedViewState extends State<_LockedView> {
                       ? const SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            color: Colors.white,
-                          ),
+                          child: AppLoading(size: 22, color: Colors.white),
                         )
                       : Text(
                           exists

@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/router/app_router.dart';
+import 'package:shieldx/core/widgets/app_loading.dart';
 import 'package:shieldx/core/widgets/app_snack_bar.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
@@ -279,7 +280,7 @@ class _SyncSectionState extends State<SyncSection> {
                         child: SizedBox(
                           width: 20,
                           height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: AppLoading(size: 22),
                         ),
                       ),
                     )
@@ -418,11 +419,7 @@ class _SyncSectionState extends State<SyncSection> {
               ),
             ),
             if (busy)
-              const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
+              const SizedBox(width: 20, height: 20, child: AppLoading(size: 22))
             else if (value.isNotEmpty)
               Text(
                 value,
@@ -446,6 +443,6 @@ class _SyncSectionState extends State<SyncSection> {
   Widget _spinner() => const SizedBox(
     width: 20,
     height: 20,
-    child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+    child: AppLoading(size: 22, color: Colors.white),
   );
 }

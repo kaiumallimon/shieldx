@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:shieldx/core/widgets/app_loading.dart';
 import 'package:shieldx/core/widgets/app_snack_bar.dart';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -501,7 +502,7 @@ class _SwitchRow extends StatelessWidget {
                 child: SizedBox(
                   width: 20,
                   height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: AppLoading(size: 22),
                 ),
               ),
             )
