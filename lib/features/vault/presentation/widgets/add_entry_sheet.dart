@@ -1,13 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shieldx/core/widgets/glass_modal.dart';
+import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 
 Future<void> showAddEntrySheet(BuildContext context) async {
   final bloc = context.read<VaultBloc>();
 
-  final entry = await showGlassModal<NewVaultEntry>(
+  final entry = await showModalSheet<NewVaultEntry>(
     context: context,
     builder: (_) => const _AddEntrySheet(),
   );
