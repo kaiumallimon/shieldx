@@ -178,6 +178,7 @@ class EntrySummary {
   final String category;
   final bool favourite;
   final bool hasTotp;
+  final bool hasPassword;
   final PlatformInt64 updatedAt;
 
   const EntrySummary({
@@ -188,6 +189,7 @@ class EntrySummary {
     required this.category,
     required this.favourite,
     required this.hasTotp,
+    required this.hasPassword,
     required this.updatedAt,
   });
 
@@ -200,6 +202,7 @@ class EntrySummary {
       category.hashCode ^
       favourite.hashCode ^
       hasTotp.hashCode ^
+      hasPassword.hashCode ^
       updatedAt.hashCode;
 
   @override
@@ -214,6 +217,7 @@ class EntrySummary {
           category == other.category &&
           favourite == other.favourite &&
           hasTotp == other.hasTotp &&
+          hasPassword == other.hasPassword &&
           updatedAt == other.updatedAt;
 }
 

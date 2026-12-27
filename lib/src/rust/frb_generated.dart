@@ -925,8 +925,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   EntrySummary dco_decode_entry_summary(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return EntrySummary(
       id: dco_decode_String(arr[0]),
       title: dco_decode_String(arr[1]),
@@ -935,7 +935,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       category: dco_decode_String(arr[4]),
       favourite: dco_decode_bool(arr[5]),
       hasTotp: dco_decode_bool(arr[6]),
-      updatedAt: dco_decode_i_64(arr[7]),
+      hasPassword: dco_decode_bool(arr[7]),
+      updatedAt: dco_decode_i_64(arr[8]),
     );
   }
 
@@ -1039,6 +1040,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_category = sse_decode_String(deserializer);
     var var_favourite = sse_decode_bool(deserializer);
     var var_hasTotp = sse_decode_bool(deserializer);
+    var var_hasPassword = sse_decode_bool(deserializer);
     var var_updatedAt = sse_decode_i_64(deserializer);
     return EntrySummary(
       id: var_id,
@@ -1048,6 +1050,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       category: var_category,
       favourite: var_favourite,
       hasTotp: var_hasTotp,
+      hasPassword: var_hasPassword,
       updatedAt: var_updatedAt,
     );
   }
@@ -1148,6 +1151,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.category, serializer);
     sse_encode_bool(self.favourite, serializer);
     sse_encode_bool(self.hasTotp, serializer);
+    sse_encode_bool(self.hasPassword, serializer);
     sse_encode_i_64(self.updatedAt, serializer);
   }
 

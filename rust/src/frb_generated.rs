@@ -813,6 +813,7 @@ impl SseDecode for crate::api::vault_api::EntrySummary {
         let mut var_category = <String>::sse_decode(deserializer);
         let mut var_favourite = <bool>::sse_decode(deserializer);
         let mut var_hasTotp = <bool>::sse_decode(deserializer);
+        let mut var_hasPassword = <bool>::sse_decode(deserializer);
         let mut var_updatedAt = <i64>::sse_decode(deserializer);
         return crate::api::vault_api::EntrySummary {
             id: var_id,
@@ -822,6 +823,7 @@ impl SseDecode for crate::api::vault_api::EntrySummary {
             category: var_category,
             favourite: var_favourite,
             has_totp: var_hasTotp,
+            has_password: var_hasPassword,
             updated_at: var_updatedAt,
         };
     }
@@ -1005,6 +1007,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::vault_api::EntrySummary {
             self.category.into_into_dart().into_dart(),
             self.favourite.into_into_dart().into_dart(),
             self.has_totp.into_into_dart().into_dart(),
+            self.has_password.into_into_dart().into_dart(),
             self.updated_at.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -1084,6 +1087,7 @@ impl SseEncode for crate::api::vault_api::EntrySummary {
         <String>::sse_encode(self.category, serializer);
         <bool>::sse_encode(self.favourite, serializer);
         <bool>::sse_encode(self.has_totp, serializer);
+        <bool>::sse_encode(self.has_password, serializer);
         <i64>::sse_encode(self.updated_at, serializer);
     }
 }

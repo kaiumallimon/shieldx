@@ -43,7 +43,9 @@ class _EntriesPageState extends State<EntriesPage> {
         }
       },
       builder: (context, state) {
-        final allEntries = state is VaultUnlocked ? state.entries : const [];
+        final allEntries = state is VaultUnlocked
+            ? state.entries.where((entry) => !entry.isTotpOnly).toList()
+            : const <VaultEntrySummary>[];
         final query = _query.trim().toLowerCase();
         final entries = allEntries.where((entry) {
           final matchesFilter = switch (_filter) {

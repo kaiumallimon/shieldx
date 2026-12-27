@@ -19,6 +19,7 @@ pub struct EntrySummary {
     pub category: String,
     pub favourite: bool,
     pub has_totp: bool,
+    pub has_password: bool,
     pub updated_at: i64,
 }
 
@@ -47,6 +48,7 @@ impl From<&VaultEntry> for EntrySummary {
             category: entry.category.clone(),
             favourite: entry.favourite,
             has_totp: !entry.totp_secret.is_empty(),
+            has_password: !entry.password.is_empty(),
             updated_at: entry.updated_at,
         }
     }

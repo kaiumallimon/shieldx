@@ -18,6 +18,7 @@ class VaultEntrySummary extends Equatable {
     this.category = '',
     this.favourite = false,
     this.hasTotp = false,
+    this.hasPassword = false,
   });
 
   final String id;
@@ -27,6 +28,9 @@ class VaultEntrySummary extends Equatable {
   final String category;
   final bool favourite;
   final bool hasTotp;
+  final bool hasPassword;
+
+  bool get isTotpOnly => hasTotp && !hasPassword;
 
   @override
   List<Object?> get props => [
@@ -37,6 +41,7 @@ class VaultEntrySummary extends Equatable {
     category,
     favourite,
     hasTotp,
+    hasPassword,
   ];
 }
 

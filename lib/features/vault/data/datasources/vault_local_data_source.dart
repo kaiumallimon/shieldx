@@ -39,6 +39,7 @@ class VaultLocalDataSource {
             category: entry.category,
             favourite: entry.favourite,
             hasTotp: entry.hasTotp,
+            hasPassword: entry.hasPassword,
           ),
         )
         .toList();
