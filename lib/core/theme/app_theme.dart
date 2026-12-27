@@ -18,9 +18,8 @@ abstract final class AppTheme {
       borderSide: BorderSide(color: border),
     );
 
-    final baseText = Typography.material2021(platform: TargetPlatform.android)
-        .black
-        .apply(fontFamily: 'Inter');
+    final typo = Typography.material2021(platform: TargetPlatform.android);
+    final baseText = (isDark ? typo.white : typo.black).apply(fontFamily: 'Inter');
     TextStyle serif(double size, FontWeight weight) => TextStyle(
       fontFamily: 'Newsreader',
       fontSize: size,
