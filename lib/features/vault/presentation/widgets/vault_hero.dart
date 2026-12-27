@@ -13,10 +13,10 @@ class VaultHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const green = Color(0xFF22C55E);
+    const green = Color(0xFF0A84FF);
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF0B1F14),
+        color: const Color(0xFF0A1628),
         borderRadius: BorderRadius.circular(28),
       ),
       child: ClipRRect(
@@ -79,7 +79,7 @@ class VaultHero extends StatelessWidget {
                     onPressed: onAddEntry,
                     style: FilledButton.styleFrom(
                       backgroundColor: green,
-                      foregroundColor: const Color(0xFF06240F),
+                      foregroundColor: const Colors.white,
                     ),
                     icon: const Icon(FluentIcons.add_24_regular, size: 18),
                     label: const Text('Add entry'),
