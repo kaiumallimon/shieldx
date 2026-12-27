@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/theme/app_theme.dart';
@@ -33,6 +35,14 @@ class _ShieldXAppState extends State<ShieldXApp> {
               ..add(const VaultStarted()),
         child: MaterialApp.router(
           routerConfig: _router,
+          scrollBehavior: const MaterialScrollBehavior().copyWith(
+            dragDevices: {
+              PointerDeviceKind.touch,
+              PointerDeviceKind.mouse,
+              PointerDeviceKind.trackpad,
+              PointerDeviceKind.stylus,
+            },
+          ),
           title: 'ShieldX',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
