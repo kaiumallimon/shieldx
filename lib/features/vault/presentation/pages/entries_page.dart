@@ -72,7 +72,7 @@ class _EntriesPageState extends State<EntriesPage> {
               child: ListView(
                 padding: EdgeInsets.fromLTRB(
                   16,
-                  MediaQuery.paddingOf(context).top + 90,
+                  MediaQuery.paddingOf(context).top + 66,
                   16,
                   120,
                 ),
