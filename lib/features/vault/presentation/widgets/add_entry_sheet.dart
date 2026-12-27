@@ -58,7 +58,9 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
   late final _password = TextEditingController(
     text: widget.existing?.password ?? widget.initialPassword,
   );
-  late final _url = TextEditingController(text: widget.existing?.url);
+  late final _url = TextEditingController(
+    text: widget.existing?.url ?? 'https://',
+  );
   late final _notes = TextEditingController(text: widget.existing?.notes);
   late String _category = widget.existing?.category ?? '';
   late bool _favourite = widget.existing?.favourite ?? false;
@@ -92,7 +94,7 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
         title: _title.text,
         username: _username.text,
         password: _password.text,
-        url: _url.text,
+        url: _url.text.trim() == 'https://' ? '' : _url.text,
         notes: _notes.text,
         category: _category,
         favourite: _favourite,
