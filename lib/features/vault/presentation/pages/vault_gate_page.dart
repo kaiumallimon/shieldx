@@ -1,0 +1,176 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
+import 'package:shieldx/features/vault/presentation/pages/entries_page.dart';
+
+class VaultGatePage extends StatelessWidget {
+  const VaultGatePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<VaultBloc, VaultState>(
+      listenWhen: (previous, current) =>
+          previous is! VaultUnlocked && current is VaultUnlocked,
+      listener: (context, state) {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => BlocProvider.value(
+              value: context.read<VaultBloc>(),
+              child: const EntriesPage(),
+            ),
+          ),
+        );
+      },
+      builder: (context, state) {
+        return switch (state) {
+          VaultLoading() => const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          ),
+          VaultLocked() => _LockedView(state: state),
+          VaultUnlocked() => const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          ),
+        };
+      },
+    );
+  }
+}
+
+class _LockedView extends StatefulWidget {
+  const _LockedView({required this.state});
+
+  final VaultLocked state;
+
+  @override
+  State<_LockedView> createState() => _LockedViewState();
+}
+
+class _LockedViewState extends State<_LockedView> {
+  final _passwordController = TextEditingController();
+  final _confirmController = TextEditingController();
+  bool _obscure = true;
+  String? _localError;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    _confirmController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final password = _passwordController.text;
+    if (password.length < 8) {
+      setState(
+        () => _localError = 'Use at least 8 characters. Longer is stronger.',
+      );
+      return;
+    }
+    if (!widget.state.exists && password != _confirmController.text) {
+      setState(() => _localError = 'Passwords do not match.');
+      return;
+    }
+    setState(() => _localError = null);
+    context.read<VaultBloc>().add(
+      widget.state.exists
+          ? VaultUnlockSubmitted(password)
+          : VaultCreateSubmitted(password),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final exists = widget.state.exists;
+    final error = _localError ?? widget.state.error;
+
+    return Scaffold(
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(
+                  Icons.shield_outlined,
+                  size: 56,
+                  color: Color(0xFF22C55E),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'ShieldX',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineMedium
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  exists ? 'Enter your master password to unlock your vault.' : 'Create a master password. It never leaves this device, and there is no recovery if you forget it.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey.shade400, height: 1.4),
+                ),
+                const SizedBox(height: 28),
+                TextField(
+                  controller: _passwordController,
+                  obscureText: _obscure,
+                  autofocus: true,
+                  textInputAction: exists
+                      ? TextInputAction.done
+                      : TextInputAction.next,
+                  onSubmitted: (_) {
+                    if (exists) _submit();
+                  },
+                  decoration: InputDecoration(
+                    labelText: 'Master password',
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                      icon: Icon(
+                        _obscure
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                      ),
+                    ),
+                  ),
+                ),
+                if (!exists) ...[
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: _confirmController,
+                    obscureText: _obscure,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _submit(),
+                    decoration: const InputDecoration(
+                      labelText: 'Confirm master password',
+                      prefixIcon: Icon(Icons.lock_outline),
+                    ),
+                  ),
+                ],
+                if (error != null) ...[
+                  const SizedBox(height: 14),
+                  Text(error, style: TextStyle(color: Colors.red.shade300)),
+                ],
+                const SizedBox(height: 20),
+                FilledButton(
+                  onPressed: widget.state.busy ? null : _submit,
+                  child: widget.state.busy
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: Colors.black,
+                          ),
+                        )
+                      : Text(exists ? 'Unlock vault' : 'Create vault'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

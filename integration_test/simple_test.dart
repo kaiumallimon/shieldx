@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shieldx/main.dart';
+import 'package:shieldx/app.dart';
 import 'package:shieldx/src/rust/frb_generated.dart';
 import 'package:integration_test/integration_test.dart';
 
