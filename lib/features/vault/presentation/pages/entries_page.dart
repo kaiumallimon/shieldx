@@ -8,6 +8,7 @@ import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
 import 'package:shieldx/features/vault/presentation/widgets/entry_details_sheet.dart';
 import 'package:shieldx/features/vault/presentation/widgets/entry_tile.dart';
+import 'package:shieldx/features/vault/presentation/widgets/vault_hero.dart';
 
 class EntriesPage extends StatefulWidget {
   const EntriesPage({super.key});
