@@ -85,6 +85,40 @@ class _SyncSectionState extends State<SyncSection> {
     showAppSnackBar(context, 'Signed out of sync.');
   }
 
+  Future<void> _deleteAccount() async {
+    final password = await showModalSheet<String>(
+      context: context,
+      builder: (_) => const SyncPasswordSheet(
+        title: 'Delete sync account?',
+        body:
+            'This permanently deletes your sync account and every '
+            'encrypted vault copy on the server. Your local vault on '
+            'this device stays. Enter your master password to confirm.',
+        actionLabel: 'Delete account',
+        destructive: true,
+      ),
+    );
+    if (password == null || password.isEmpty || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await SyncService.instance.deleteAccount(password);
+      if (!mounted) return;
+      setState(() => _account = null);
+      showAppSnackBar(null, 'Sync account deleted.', messenger: messenger);
+    } on SyncException catch (error) {
+      showAppSnackBar(null, error.message, messenger: messenger);
+    } catch (_) {
+      showAppSnackBar(
+        null,
+        'Could not delete account. Try again.',
+        messenger: messenger,
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _run(
     Future<SyncOutcome> Function() action, {
     required String successMessage,
@@ -269,6 +303,15 @@ class _SyncSectionState extends State<SyncSection> {
           label: 'Sign out',
           value: '',
           onTap: _busy ? null : _signOut,
+          destructive: true,
+        ),
+        const Divider(height: 1, indent: 56),
+        _row(
+          theme,
+          icon: FluentIcons.delete_24_regular,
+          label: 'Delete account',
+          value: '',
+          onTap: _busy ? null : _deleteAccount,
           destructive: true,
         ),
       ],

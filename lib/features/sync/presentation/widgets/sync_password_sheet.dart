@@ -10,11 +10,13 @@ class SyncPasswordSheet extends StatefulWidget {
     required this.title,
     required this.body,
     required this.actionLabel,
+    this.destructive = false,
   });
 
   final String title;
   final String body;
   final String actionLabel;
+  final bool destructive;
 
   @override
   State<SyncPasswordSheet> createState() => _SyncPasswordSheetState();
@@ -61,7 +63,16 @@ class _SyncPasswordSheetState extends State<SyncPasswordSheet> {
             onSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: 18),
-          FilledButton(onPressed: _submit, child: Text(widget.actionLabel)),
+          FilledButton(
+            onPressed: _submit,
+            style: widget.destructive
+                ? FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFD70015),
+                    foregroundColor: Colors.white,
+                  )
+                : null,
+            child: Text(widget.actionLabel),
+          ),
         ],
       ),
     );

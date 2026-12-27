@@ -249,6 +249,30 @@ async function changeAuth(request, env) {
   return json(await createSession(env, userId));
 }
 
+
+async function deleteAccount(request, env) {
+  const userId = await requireUser(request, env);
+  if (!userId) return error("Unauthorized.", 401);
+  const { authKey } = await request.json().catch(() => ({}));
+  if (!validAuthKey(authKey)) return error("Invalid auth key.", 400);
+  const user = await env.DB.prepare(
+    "SELECT auth_salt, auth_hash FROM users WHERE id = ?",
+  )
+    .bind(userId)
+    .first();
+  if (!user) return error("Unauthorized.", 401);
+  const candidate = await hashAuthKey(authKey, user.auth_salt);
+  if (!timingSafeEqual(candidate, user.auth_hash)) {
+    return error("Master password is incorrect.", 403);
+  }
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM vaults WHERE user_id = ?").bind(userId),
+    env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId),
+    env.DB.prepare("DELETE FROM users WHERE id = ?").bind(userId),
+  ]);
+  return json({ ok: true });
+}
+
 async function getVault(request, env) {
   const userId = await requireUser(request, env);
   if (!userId) return error("Unauthorized.", 401);
@@ -310,6 +334,8 @@ export default {
           return refresh(request, env);
         case "POST /v1/change-auth":
           return changeAuth(request, env);
+        case "DELETE /v1/account":
+          return deleteAccount(request, env);
         case "GET /v1/vault":
           return getVault(request, env);
         case "PUT /v1/vault":

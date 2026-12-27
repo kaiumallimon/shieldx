@@ -161,6 +161,30 @@ class SyncService {
     await _vault.unlockVault(masterPassword);
   }
 
+  /// Deletes the sync account and every server copy of the vault.
+  /// The local vault on this device is not touched.
+  Future<void> deleteAccount(String masterPassword) async {
+    final account = await this.account();
+    if (account == null) {
+      throw const SyncException('Sign in to sync first.');
+    }
+    final authKey = await rust.deriveAuthKey(
+      email: account.email,
+      masterPassword: masterPassword,
+    );
+    await _request('DELETE', '/v1/account', body: {'authKey': authKey});
+    _accessToken = null;
+    for (final key in [
+      _emailKey,
+      _refreshKey,
+      _versionKey,
+      _lastSyncKey,
+      _blobHashKey,
+    ]) {
+      await _storage.delete(key: key);
+    }
+  }
+
   Future<void> signOut() async {
     _accessToken = null;
     // Keep email, last synced version, and blob hash. Deleting them made
