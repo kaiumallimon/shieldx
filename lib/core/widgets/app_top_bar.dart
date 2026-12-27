@@ -91,7 +91,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               child: SizedBox(
-                height: 46,
+                height: 52,
                 child: Row(
                   children: [
                     if (onBack != null) ...[
@@ -153,8 +153,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
       onTap: onPressed,
       borderRadius: BorderRadius.circular(100),
       child: Container(
-        width: 38,
-        height: 38,
+        width: 48,
+        height: 48,
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF2C2C2E) : Colors.white,
           borderRadius: BorderRadius.circular(100),
@@ -174,7 +174,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
         child: Center(
           child: Icon(
             icon,
-            size: 18,
+            size: 22,
             color: isDestructive
                 ? const Color(0xFFFF453A)
                 : Theme.of(context).colorScheme.onSurface,
