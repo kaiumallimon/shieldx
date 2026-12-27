@@ -8,12 +8,15 @@ import 'package:shieldx/features/generator/presentation/widgets/password_strengt
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/src/rust/api/generator_api.dart';
 
-Future<void> showAddEntrySheet(BuildContext context) async {
+Future<void> showAddEntrySheet(
+  BuildContext context, {
+  String? initialPassword,
+}) async {
   final bloc = context.read<VaultBloc>();
 
   final entry = await showModalSheet<NewVaultEntry>(
     context: context,
-    builder: (_) => const _AddEntrySheet(),
+    builder: (_) => _AddEntrySheet(initialPassword: initialPassword),
   );
 
   if (entry != null && entry.title.trim().isNotEmpty) {
@@ -38,9 +41,10 @@ Future<void> showEditEntrySheet(
 }
 
 class _AddEntrySheet extends StatefulWidget {
-  const _AddEntrySheet({this.existing});
+  const _AddEntrySheet({this.existing, this.initialPassword});
 
   final VaultEntryDetails? existing;
+  final String? initialPassword;
 
   @override
   State<_AddEntrySheet> createState() => _AddEntrySheetState();
@@ -49,7 +53,9 @@ class _AddEntrySheet extends StatefulWidget {
 class _AddEntrySheetState extends State<_AddEntrySheet> {
   late final _title = TextEditingController(text: widget.existing?.title);
   late final _username = TextEditingController(text: widget.existing?.username);
-  late final _password = TextEditingController(text: widget.existing?.password);
+  late final _password = TextEditingController(
+    text: widget.existing?.password ?? widget.initialPassword,
+  );
   late final _url = TextEditingController(text: widget.existing?.url);
   late final _notes = TextEditingController(text: widget.existing?.notes);
 

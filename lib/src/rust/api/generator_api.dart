@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `pick`, `random_index`
+// These functions are ignored because they are not marked as `pub`: `filter_ambiguous`, `pick`, `random_index`
 
 /// Generate a password. Length is clamped to 4..=128. At least one
 /// character class must be enabled; every enabled class appears at
@@ -25,3 +25,36 @@ Future<String> generatePassword({
   numbers: numbers,
   symbols: symbols,
 );
+
+Future<String> generatePasswordExt({
+  required int length,
+  required bool lowercase,
+  required bool uppercase,
+  required bool numbers,
+  required bool symbols,
+  required bool excludeAmbiguous,
+  required bool avoidRepeats,
+}) => RustLib.instance.api.crateApiGeneratorApiGeneratePasswordExt(
+  length: length,
+  lowercase: lowercase,
+  uppercase: uppercase,
+  numbers: numbers,
+  symbols: symbols,
+  excludeAmbiguous: excludeAmbiguous,
+  avoidRepeats: avoidRepeats,
+);
+
+Future<String> generatePassphrase({
+  required int wordCount,
+  required String separator,
+  required bool capitalize,
+  required bool includeNumber,
+}) => RustLib.instance.api.crateApiGeneratorApiGeneratePassphrase(
+  wordCount: wordCount,
+  separator: separator,
+  capitalize: capitalize,
+  includeNumber: includeNumber,
+);
+
+Future<String> generatePin({required int length}) =>
+    RustLib.instance.api.crateApiGeneratorApiGeneratePin(length: length);
