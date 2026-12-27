@@ -780,9 +780,14 @@ class _BiometricRow extends StatefulWidget {
 }
 
 class _BiometricRowState extends State<_BiometricRow> {
-  bool? _supported;
-  bool _enabled = false;
-  String _label = 'Biometric unlock';
+  bool? _supported = BiometricUnlock.cachedTypes?.isNotEmpty;
+  bool _enabled = BiometricUnlock.cachedEnabled ?? false;
+  String _label = () {
+    final types = BiometricUnlock.cachedTypes;
+    if (types == null || types.isEmpty) return 'Biometric unlock';
+    final name = BiometricUnlock.labelFor(types);
+    return '${name[0].toUpperCase()}${name.substring(1)} unlock';
+  }();
 
   @override
   void initState() {

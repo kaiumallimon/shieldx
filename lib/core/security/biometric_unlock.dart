@@ -9,6 +9,19 @@ abstract final class BiometricUnlock {
   static const _storage = FlutterSecureStorage();
   static final _auth = LocalAuthentication();
 
+  static List<BiometricType>? _cachedTypes;
+  static bool? _cachedEnabled;
+
+  /// Warms the caches before the first frame so settings toggles render
+  /// in their real state instead of animating from off to on.
+  static Future<void> preload() async {
+    _cachedTypes = await availableTypes();
+    _cachedEnabled = await isEnabled;
+  }
+
+  static List<BiometricType>? get cachedTypes => _cachedTypes;
+  static bool? get cachedEnabled => _cachedEnabled;
+
   static Future<List<BiometricType>> availableTypes() async {
     try {
       if (!await _auth.canCheckBiometrics) return const [];
@@ -56,10 +69,14 @@ abstract final class BiometricUnlock {
       return false;
     }
     await _storage.write(key: _key, value: masterPassword);
+    _cachedEnabled = true;
     return true;
   }
 
-  static Future<void> disable() => _storage.delete(key: _key);
+  static Future<void> disable() async {
+    await _storage.delete(key: _key);
+    _cachedEnabled = false;
+  }
 
   /// Keeps the stored password in sync after a master-password change.
   static Future<void> updateIfEnabled(String newPassword) async {

@@ -53,27 +53,27 @@ class SettingsState {
 }
 
 class SettingsCubit extends Cubit<SettingsState> {
-  SettingsCubit() : super(const SettingsState()) {
-    _load();
+  SettingsCubit([super.initialState = const SettingsState()]);
+
+  /// Loads persisted settings before the first frame so toggles render
+  /// in their real state instead of animating from a default.
+  static Future<SettingsState> loadInitial() async {
+    try {
+      final dir = await getApplicationSupportDirectory();
+      final file = File('${dir.path}/shieldx.settings.json');
+      if (await file.exists()) {
+        final json = jsonDecode(await file.readAsString());
+        if (json is Map<String, dynamic>) {
+          return SettingsState.fromJson(json);
+        }
+      }
+    } catch (_) {}
+    return const SettingsState();
   }
 
   Future<File> _file() async {
     final dir = await getApplicationSupportDirectory();
     return File('${dir.path}/shieldx.settings.json');
-  }
-
-  Future<void> _load() async {
-    try {
-      final file = await _file();
-      if (await file.exists()) {
-        final json = jsonDecode(await file.readAsString());
-        if (json is Map<String, dynamic>) {
-          emit(SettingsState.fromJson(json));
-        }
-      }
-    } catch (_) {
-      // Corrupt settings fall back to defaults.
-    }
   }
 
   Future<void> _save() async {

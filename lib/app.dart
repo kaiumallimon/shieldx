@@ -12,7 +12,9 @@ import 'package:shieldx/features/vault/domain/repositories/vault_repository.dart
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 
 class ShieldXApp extends StatefulWidget {
-  const ShieldXApp({super.key});
+  const ShieldXApp({super.key, this.initialSettings = const SettingsState()});
+
+  final SettingsState initialSettings;
 
   @override
   State<ShieldXApp> createState() => _ShieldXAppState();
@@ -33,7 +35,7 @@ class _ShieldXAppState extends State<ShieldXApp> {
       create: (_) => VaultRepositoryImpl(VaultLocalDataSource()),
       child: MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) => SettingsCubit()),
+          BlocProvider(create: (_) => SettingsCubit(widget.initialSettings)),
           BlocProvider(
             create: (context) =>
                 VaultBloc(context.read<VaultRepository>())
