@@ -715,34 +715,83 @@ class _PickerSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 12),
-          for (final (value, label) in options)
-            InkWell(
-              onTap: () => Navigator.of(context).pop(value),
-              borderRadius: BorderRadius.circular(14),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Row(
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Cancel',
+                onPressed: () => Navigator.of(context).pop(),
+                style: IconButton.styleFrom(
+                  backgroundColor: theme.colorScheme.onSurface.withValues(
+                    alpha: 0.08,
+                  ),
+                ),
+                icon: const Icon(FluentIcons.dismiss_24_regular, size: 18),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(26),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(26),
+              child: Material(
+                type: MaterialType.transparency,
+                child: Column(
                   children: [
-                    Expanded(
-                      child: Text(label, style: const TextStyle(fontSize: 15)),
-                    ),
-                    if (value == selected)
-                      Icon(
-                        FluentIcons.checkmark_24_regular,
-                        size: 20,
-                        color: theme.colorScheme.primary,
+                    for (var i = 0; i < options.length; i++) ...[
+                      if (i > 0) const Divider(height: 1, indent: 18),
+                      InkWell(
+                        onTap: () => Navigator.of(context).pop(options[i].$1),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 18,
+                            vertical: 16,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  options[i].$2,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: options[i].$1 == selected
+                                        ? FontWeight.w600
+                                        : FontWeight.w400,
+                                  ),
+                                ),
+                              ),
+                              if (options[i].$1 == selected)
+                                const Icon(
+                                  FluentIcons.checkmark_24_regular,
+                                  size: 20,
+                                  color: Color(0xFF007AFF),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
+                    ],
                   ],
                 ),
               ),
             ),
+          ),
         ],
       ),
     );
