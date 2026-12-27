@@ -72,7 +72,14 @@ class _TotpPageState extends State<TotpPage> {
                 ),
                 children: [
                   if (entries.isEmpty)
-                    _emptyState(context)
+                    SizedBox(
+                      height:
+                          MediaQuery.sizeOf(context).height -
+                          MediaQuery.paddingOf(context).top -
+                          66 -
+                          120,
+                      child: Center(child: _emptyState(context)),
+                    )
                   else ...[
                     AppSearchField(
                       hintText: 'Search codes',
@@ -293,8 +300,8 @@ class _TotpPageState extends State<TotpPage> {
   Widget _emptyState(BuildContext context) {
     final theme = Theme.of(context);
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(height: 80),
         Container(
           width: 72,
           height: 72,
