@@ -104,21 +104,59 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                       const SizedBox(width: 10),
                     ],
                     Expanded(
-                      child: Text(
-                        title ?? ' ',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: shouldCenter
-                            ? TextAlign.center
-                            : TextAlign.start,
-                        style: TextStyle(
-                          fontFamily: 'Newsreader',
-                          fontSize: shouldCenter ? 22 : 24,
-                          fontWeight: FontWeight.w600,
-                          color: theme.colorScheme.onSurface,
-                          letterSpacing: -0.4,
-                        ),
-                      ),
+                      child: shouldCenter
+                          ? Center(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 18,
+                                  vertical: 10,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? const Color(0xFF2C2C2E)
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(999),
+                                  border: Border.all(
+                                    color: isDark
+                                        ? Colors.white.withValues(alpha: 0.14)
+                                        : Colors.black.withValues(alpha: 0.08),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: isDark ? 0.35 : 0.06,
+                                      ),
+                                      blurRadius: 12,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                child: Text(
+                                  title ?? ' ',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontFamily: 'Newsreader',
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                    color: theme.colorScheme.onSurface,
+                                    letterSpacing: -0.4,
+                                  ),
+                                ),
+                              ),
+                            )
+                          : Text(
+                              title ?? ' ',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontFamily: 'Newsreader',
+                                fontSize: 24,
+                                fontWeight: FontWeight.w600,
+                                color: theme.colorScheme.onSurface,
+                                letterSpacing: -0.4,
+                              ),
+                            ),
                     ),
                     // Balance the back button so a centered title is
                     // centered on the screen, not in the leftover space.
