@@ -125,8 +125,13 @@ class _GeneratorPageState extends State<GeneratorPage> {
                           label: const Text('Copy'),
                         ),
                         const SizedBox(width: 10),
-                        OutlinedButton.icon(
+                        FilledButton.icon(
                           onPressed: _regenerate,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: theme.colorScheme.primary
+                                .withValues(alpha: 0.12),
+                            foregroundColor: theme.colorScheme.primary,
+                          ),
                           icon: const Icon(
                             FluentIcons.arrow_clockwise_24_regular,
                             size: 18,
