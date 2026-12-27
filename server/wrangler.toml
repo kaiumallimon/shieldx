@@ -5,7 +5,7 @@ compatibility_date = "2026-12-28"
 [[d1_databases]]
 binding = "DB"
 database_name = "shieldx-sync"
-database_id = "REPLACE_AFTER_D1_CREATE"
+database_id = "624e64ff-faa0-49fc-b330-6fc11b02d127"
 migrations_dir = "migrations"
 
 # JWT_SECRET is set with: wrangler secret put JWT_SECRET
