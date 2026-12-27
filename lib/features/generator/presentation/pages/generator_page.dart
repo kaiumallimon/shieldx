@@ -488,26 +488,27 @@ class _GeneratorPageState extends State<GeneratorPage> {
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('Separator', style: TextStyle(fontSize: 15)),
-            const Spacer(),
-            for (final sep in ['-', '_', '.', ' '])
-              Padding(
-                padding: const EdgeInsets.only(left: 6),
-                child: ChoiceChip(
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  labelPadding: const EdgeInsets.symmetric(horizontal: 6),
-                  padding: EdgeInsets.zero,
-                  label: Text(sep == ' ' ? 'space' : sep),
-                  selected: _separator == sep,
-                  onSelected: (_) {
-                    setState(() => _separator = sep);
-                    _regenerate();
-                  },
-                ),
-              ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                for (final sep in ['-', '_', '.', ' '])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: ChoiceChip(
+                      label: Text(sep == ' ' ? 'space' : sep),
+                      selected: _separator == sep,
+                      onSelected: (_) {
+                        setState(() => _separator = sep);
+                        _regenerate();
+                      },
+                    ),
+                  ),
+              ],
+            ),
           ],
         ),
       ),
