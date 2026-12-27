@@ -545,14 +545,14 @@ class _MiniApp extends StatelessWidget {
     );
     return Container(
       color: background,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          bar(34, line, 7),
-          const SizedBox(height: 10),
+          bar(24, line, 5),
+          const SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(7),
             decoration: BoxDecoration(
               color: card,
               borderRadius: BorderRadius.circular(10),
@@ -560,14 +560,16 @@ class _MiniApp extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                bar(44, faint, 6),
-                const SizedBox(height: 6),
-                bar(30, faint, 6),
+                bar(34, faint, 4),
+                const SizedBox(height: 5),
+                bar(24, faint, 4),
+                const SizedBox(height: 5),
+                bar(28, faint, 4),
               ],
             ),
           ),
-          const SizedBox(height: 10),
-          bar(52, const Color(0xFF0A84FF), 14),
+          const SizedBox(height: 8),
+          bar(38, const Color(0xFF0A84FF), 10),
         ],
       ),
     );
