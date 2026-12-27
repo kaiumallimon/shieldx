@@ -10,6 +10,16 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These functions are ignored because they are not marked as `pub`: `generate_id`, `lock_session`, `locked_error`, `now_seconds`, `write_vault_file`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `from`, `from`
 
+/// Hex auth key for sync login/register. The master password itself
+/// never leaves the device.
+Future<String> deriveAuthKey({
+  required String email,
+  required String masterPassword,
+}) => RustLib.instance.api.crateApiVaultApiDeriveAuthKey(
+  email: email,
+  masterPassword: masterPassword,
+);
+
 Future<bool> validateVaultFile({required String path}) =>
     RustLib.instance.api.crateApiVaultApiValidateVaultFile(path: path);
 

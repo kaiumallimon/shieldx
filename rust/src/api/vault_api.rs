@@ -5,8 +5,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::totp;
 use crate::vault::{
-    create_vault_session, unlock_vault_session, validate_vault_json, UnlockedVault,
-    VaultData, VaultEntry,
+    create_vault_session, derive_auth_key as derive_auth_key_core, unlock_vault_session,
+    validate_vault_json, UnlockedVault, VaultData, VaultEntry,
 };
 
 static SESSION: Mutex<Option<UnlockedVault>> = Mutex::new(None);
@@ -73,6 +73,12 @@ impl From<&VaultEntry> for EntryDetails {
     }
 }
 
+/// Hex auth key for sync login/register. The master password itself
+/// never leaves the device.
+pub fn derive_auth_key(email: String, master_password: String) -> Result<String, String> {
+    derive_auth_key_core(&email, &master_password).map_err(|e| e.to_string())
+}
+
 pub fn validate_vault_file(path: String) -> bool {
     fs::read_to_string(&path)
         .map(|json| validate_vault_json(&json))
@@ -88,9 +94,8 @@ pub fn create_vault(path: String, master_password: String) -> Result<(), String>
         return Err("A vault already exists at this location".to_string());
     }
 
-    let (vault_json, session) =
-        create_vault_session(&master_password, VaultData::default())
-            .map_err(|error| error.to_string())?;
+    let (vault_json, session) = create_vault_session(&master_password, VaultData::default())
+        .map_err(|error| error.to_string())?;
 
     write_vault_file(&path, &vault_json)?;
     *lock_session()? = Some(session);
@@ -98,11 +103,11 @@ pub fn create_vault(path: String, master_password: String) -> Result<(), String>
 }
 
 pub fn unlock_vault(path: String, master_password: String) -> Result<(), String> {
-    let vault_json = fs::read_to_string(&path)
-        .map_err(|_| "Could not read the vault file".to_string())?;
+    let vault_json =
+        fs::read_to_string(&path).map_err(|_| "Could not read the vault file".to_string())?;
 
-    let session = unlock_vault_session(&master_password, &vault_json)
-        .map_err(|error| error.to_string())?;
+    let session =
+        unlock_vault_session(&master_password, &vault_json).map_err(|error| error.to_string())?;
 
     *lock_session()? = Some(session);
     Ok(())
@@ -252,11 +257,7 @@ pub fn totp_code(id: String) -> Result<TotpCode, String> {
     })
 }
 
-pub fn set_favourite(
-    path: String,
-    id: String,
-    favourite: bool,
-) -> Result<EntryDetails, String> {
+pub fn set_favourite(path: String, id: String, favourite: bool) -> Result<EntryDetails, String> {
     let mut session = lock_session()?;
     let vault = session.as_mut().ok_or_else(locked_error)?;
     let entry = vault
@@ -287,8 +288,7 @@ pub fn delete_entry(path: String, id: String) -> Result<(), String> {
     write_vault_file(&path, &vault_json)
 }
 
-fn lock_session(
-) -> Result<std::sync::MutexGuard<'static, Option<UnlockedVault>>, String> {
+fn lock_session() -> Result<std::sync::MutexGuard<'static, Option<UnlockedVault>>, String> {
     SESSION
         .lock()
         .map_err(|_| "Vault session is unavailable".to_string())
@@ -309,16 +309,13 @@ fn write_vault_file(path: &str, contents: &str) -> Result<(), String> {
     }
 
     let temporary = target.with_extension("tmp");
-    fs::write(&temporary, contents)
-        .map_err(|_| "Could not write the vault file".to_string())?;
-    fs::rename(&temporary, target)
-        .map_err(|_| "Could not save the vault file".to_string())
+    fs::write(&temporary, contents).map_err(|_| "Could not write the vault file".to_string())?;
+    fs::rename(&temporary, target).map_err(|_| "Could not save the vault file".to_string())
 }
 
 fn generate_id() -> Result<String, String> {
     let mut bytes = [0u8; 16];
-    getrandom::fill(&mut bytes)
-        .map_err(|_| "Secure random generation failed".to_string())?;
+    getrandom::fill(&mut bytes).map_err(|_| "Secure random generation failed".to_string())?;
 
     Ok(bytes.iter().map(|byte| format!("{byte:02x}")).collect())
 }

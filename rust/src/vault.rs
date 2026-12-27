@@ -116,10 +116,9 @@ pub(crate) struct UnlockedVault {
 
 impl UnlockedVault {
     pub(crate) fn save(&self) -> Result<String, VaultError> {
-        let plaintext = serde_json::to_vec(&self.data)
-            .map_err(|_| VaultError::SerializationFailed)?;
-        let (vault_nonce, ciphertext) =
-            encrypt(&self.vault_key, &plaintext, VAULT_DATA_AAD)?;
+        let plaintext =
+            serde_json::to_vec(&self.data).map_err(|_| VaultError::SerializationFailed)?;
+        let (vault_nonce, ciphertext) = encrypt(&self.vault_key, &plaintext, VAULT_DATA_AAD)?;
         let vault_file = VaultFile {
             version: VAULT_VERSION,
             kdf: self.kdf.clone(),
@@ -128,8 +127,7 @@ impl UnlockedVault {
             vault_nonce: STANDARD.encode(vault_nonce),
             ciphertext: STANDARD.encode(ciphertext),
         };
-        serde_json::to_string_pretty(&vault_file)
-            .map_err(|_| VaultError::SerializationFailed)
+        serde_json::to_string_pretty(&vault_file).map_err(|_| VaultError::SerializationFailed)
     }
 
     pub(crate) fn change_master_password(
@@ -159,8 +157,7 @@ impl UnlockedVault {
             p_cost: ARGON_P_COST,
         };
         let new_key = derive_master_key(new_password, &new_salt, &kdf)?;
-        let (wrapped_nonce, wrapped_key) =
-            encrypt(&new_key, &self.vault_key[..], WRAPPED_KEY_AAD)?;
+        let (wrapped_nonce, wrapped_key) = encrypt(&new_key, &self.vault_key[..], WRAPPED_KEY_AAD)?;
         self.kdf = kdf;
         self.wrapped_key_nonce = STANDARD.encode(wrapped_nonce);
         self.wrapped_key = STANDARD.encode(wrapped_key);
@@ -168,10 +165,7 @@ impl UnlockedVault {
     }
 }
 
-pub(crate) fn create_vault(
-    master_password: &str,
-    data: &VaultData,
-) -> Result<String, VaultError> {
+pub(crate) fn create_vault(master_password: &str, data: &VaultData) -> Result<String, VaultError> {
     Ok(create_vault_session(master_password, data.clone())?.0)
 }
 
@@ -198,8 +192,7 @@ pub(crate) fn create_vault_session(
     let mut vault_key = Zeroizing::new([0u8; KEY_LEN]);
     fill_random(&mut vault_key[..])?;
 
-    let (wrapped_key_nonce, wrapped_key) =
-        encrypt(&master_key, &vault_key[..], WRAPPED_KEY_AAD)?;
+    let (wrapped_key_nonce, wrapped_key) = encrypt(&master_key, &vault_key[..], WRAPPED_KEY_AAD)?;
 
     let session = UnlockedVault {
         kdf,
@@ -235,8 +228,7 @@ pub(crate) fn unlock_vault_session(
     let salt = decode_exact::<SALT_LEN>(&vault_file.kdf.salt)?;
     let master_key = derive_master_key(master_password, &salt, &vault_file.kdf)?;
 
-    let wrapped_key_nonce =
-        decode_exact::<NONCE_LEN>(&vault_file.wrapped_key_nonce)?;
+    let wrapped_key_nonce = decode_exact::<NONCE_LEN>(&vault_file.wrapped_key_nonce)?;
     let wrapped_key = decode(&vault_file.wrapped_key)?;
 
     let vault_key_bytes = decrypt(
@@ -256,12 +248,7 @@ pub(crate) fn unlock_vault_session(
     let vault_nonce = decode_exact::<NONCE_LEN>(&vault_file.vault_nonce)?;
     let ciphertext = decode(&vault_file.ciphertext)?;
 
-    let plaintext = decrypt(
-        &vault_key,
-        &vault_nonce,
-        &ciphertext,
-        VAULT_DATA_AAD,
-    )?;
+    let plaintext = decrypt(&vault_key, &vault_nonce, &ciphertext, VAULT_DATA_AAD)?;
 
     let data: VaultData =
         serde_json::from_slice(&plaintext).map_err(|_| VaultError::InvalidVault)?;
@@ -275,18 +262,27 @@ pub(crate) fn unlock_vault_session(
     })
 }
 
+/// Derives the sync auth key sent to the server. Domain-separated salt
+/// from the vault key, so the server can never derive vault keys from it.
+pub(crate) fn derive_auth_key(email: &str, master_password: &str) -> Result<String, VaultError> {
+    let salt = format!("shieldx-sync-auth-v1:{}", email.trim().to_lowercase());
+    let kdf = KdfParams {
+        m_cost_kib: ARGON_M_COST_KIB,
+        t_cost: ARGON_T_COST,
+        p_cost: ARGON_P_COST,
+        salt: String::new(),
+    };
+    let key = derive_master_key(master_password, salt.as_bytes(), &kdf)?;
+    Ok(key.iter().map(|b| format!("{b:02x}")).collect())
+}
+
 fn derive_master_key(
     master_password: &str,
     salt: &[u8],
     kdf: &KdfParams,
 ) -> Result<Zeroizing<[u8; KEY_LEN]>, VaultError> {
-    let params = Params::new(
-        kdf.m_cost_kib,
-        kdf.t_cost,
-        kdf.p_cost,
-        Some(KEY_LEN),
-    )
-    .map_err(|_| VaultError::KeyDerivationFailed)?;
+    let params = Params::new(kdf.m_cost_kib, kdf.t_cost, kdf.p_cost, Some(KEY_LEN))
+        .map_err(|_| VaultError::KeyDerivationFailed)?;
 
     let argon2 = Argon2::new(Algorithm::Argon2id, Version::V0x13, params);
 
@@ -307,7 +303,8 @@ fn encrypt(
     let mut nonce = [0u8; NONCE_LEN];
     fill_random(&mut nonce)?;
 
-    let cipher = XChaCha20Poly1305::new(&Key::try_from(key.as_slice()).expect("key length is fixed"));
+    let cipher =
+        XChaCha20Poly1305::new(&Key::try_from(key.as_slice()).expect("key length is fixed"));
 
     let ciphertext = cipher
         .encrypt(
@@ -328,7 +325,8 @@ fn decrypt(
     ciphertext: &[u8],
     aad: &[u8],
 ) -> Result<Vec<u8>, VaultError> {
-    let cipher = XChaCha20Poly1305::new(&Key::try_from(key.as_slice()).expect("key length is fixed"));
+    let cipher =
+        XChaCha20Poly1305::new(&Key::try_from(key.as_slice()).expect("key length is fixed"));
 
     cipher
         .decrypt(
@@ -358,17 +356,13 @@ fn validate_kdf_params(kdf: &KdfParams) -> Result<(), VaultError> {
 }
 
 fn decode(value: &str) -> Result<Vec<u8>, VaultError> {
-    STANDARD
-        .decode(value)
-        .map_err(|_| VaultError::InvalidVault)
+    STANDARD.decode(value).map_err(|_| VaultError::InvalidVault)
 }
 
 fn decode_exact<const N: usize>(value: &str) -> Result<[u8; N], VaultError> {
     let decoded = decode(value)?;
 
-    decoded
-        .try_into()
-        .map_err(|_| VaultError::InvalidVault)
+    decoded.try_into().map_err(|_| VaultError::InvalidVault)
 }
 
 #[cfg(test)]
@@ -383,7 +377,10 @@ mod tests {
                 username: "limon".to_string(),
                 password: "super-secret-password".to_string(),
                 url: "https://example.com".to_string(),
-                notes: String::new(), category: String::new(), favourite: false, totp_secret: String::new(),
+                notes: String::new(),
+                category: String::new(),
+                favourite: false,
+                totp_secret: String::new(),
                 created_at: 1,
                 updated_at: 1,
             }],
@@ -413,5 +410,14 @@ mod tests {
         let tampered = vault.replacen("\"version\": 1", "\"version\": 2", 1);
 
         assert!(unlock_vault("correct password", &tampered).is_err());
+    }
+    #[test]
+    fn auth_key_is_deterministic_and_email_bound() {
+        let a = derive_auth_key("Limon@Example.com", "master password").unwrap();
+        let b = derive_auth_key("limon@example.com", "master password").unwrap();
+        let c = derive_auth_key("other@example.com", "master password").unwrap();
+        assert_eq!(a, b);
+        assert_ne!(a, c);
+        assert_eq!(a.len(), 64);
     }
 }
