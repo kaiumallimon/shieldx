@@ -55,7 +55,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
             top: 0,
             left: 0,
             right: 0,
-            height: topPadding + 54 + 24,
+            height: topPadding + 54 + 36,
             child: IgnorePointer(
               child: ValueListenableBuilder<bool>(
                 valueListenable: fadeVisible,
@@ -72,11 +72,13 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                       end: Alignment.bottomCenter,
                       colors: [
                         bg.withValues(alpha: 1),
-                        bg.withValues(alpha: 0.90),
+                        bg.withValues(alpha: 1),
+                        bg.withValues(alpha: 0.97),
+                        bg.withValues(alpha: 0.85),
                         bg.withValues(alpha: 0.50),
                         bg.withValues(alpha: 0),
                       ],
-                      stops: const [0, 0.45, 0.80, 1],
+                      stops: const [0, 0.50, 0.68, 0.80, 0.92, 1],
                     ),
                   ),
                 ),
