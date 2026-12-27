@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/features/settings/presentation/cubit/settings_cubit.dart';
@@ -114,7 +114,7 @@ class _TotpCodeViewState extends State<TotpCodeView> {
                 fraction: remaining / 30,
                 color: expiring
                     ? const Color(0xFFFF453A)
-                    : theme.colorScheme.primary,
+                    : CupertinoColors.activeBlue,
                 trackColor: theme.colorScheme.onSurface.withValues(alpha: 0.12),
               ),
             ),
@@ -123,38 +123,4 @@ class _TotpCodeViewState extends State<TotpCodeView> {
       ),
     );
   }
-}
-
-/// Google Authenticator style pie countdown: a filled wedge that
-/// drains as the 30 second window runs out. No seconds shown.
-class _CountdownPainter extends CustomPainter {
-  const _CountdownPainter({
-    required this.fraction,
-    required this.color,
-    required this.trackColor,
-  });
-
-  final double fraction;
-  final Color color;
-  final Color trackColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2;
-    canvas.drawCircle(center, radius, Paint()..color = trackColor);
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      -math.pi / 2,
-      fraction.clamp(0.0, 1.0) * 2 * math.pi,
-      true,
-      Paint()..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_CountdownPainter old) =>
-      old.fraction != fraction ||
-      old.color != color ||
-      old.trackColor != trackColor;
 }
