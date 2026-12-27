@@ -154,7 +154,7 @@ mod tests {
     // RFC 6238 Appendix B SHA-1 vectors. Secret ASCII "12345678901234567890",
     // base32 GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ. 8-digit values shown;
     // 6-digit is the last six.
-    const SECRET: &str = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+    const RFC6238_PUBLIC_TEST_VECTOR: &str = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
 
     #[test]
     fn rfc6238_vectors() {
@@ -167,16 +167,16 @@ mod tests {
             (20000000000, "353130"),
         ];
         for (time, expected) in cases {
-            let (code, _) = totp_now(SECRET, time).unwrap();
+            let (code, _) = totp_now(RFC6238_PUBLIC_TEST_VECTOR, time).unwrap();
             assert_eq!(code, expected, "T={time}");
         }
     }
 
     #[test]
     fn seconds_remaining_counts_down() {
-        assert_eq!(totp_now(SECRET, 59).unwrap().1, 1);
-        assert_eq!(totp_now(SECRET, 60).unwrap().1, 30);
-        assert_eq!(totp_now(SECRET, 61).unwrap().1, 29);
+        assert_eq!(totp_now(RFC6238_PUBLIC_TEST_VECTOR, 59).unwrap().1, 1);
+        assert_eq!(totp_now(RFC6238_PUBLIC_TEST_VECTOR, 60).unwrap().1, 30);
+        assert_eq!(totp_now(RFC6238_PUBLIC_TEST_VECTOR, 61).unwrap().1, 29);
     }
 
     #[test]
