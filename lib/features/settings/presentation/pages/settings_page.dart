@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:shieldx/core/widgets/app_loading.dart';
 import 'package:shieldx/core/widgets/app_snack_bar.dart';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -79,6 +78,12 @@ class SettingsPage extends StatelessWidget {
                     onTap: () => _pickClipboard(context, settings),
                   ),
                   const _BiometricRow(),
+                  _ValueRow(
+                    icon: FluentIcons.heart_pulse_24_regular,
+                    label: 'Password health',
+                    value: '',
+                    onTap: () => context.push(AppRoutes.health),
+                  ),
                   _ValueRow(
                     icon: FluentIcons.key_24_regular,
                     label: 'Change master password',
@@ -502,7 +507,7 @@ class _SwitchRow extends StatelessWidget {
                 child: SizedBox(
                   width: 20,
                   height: 20,
-                  child: AppLoading(size: 22),
+                  child: CircularProgressIndicator(strokeWidth: 2),
                 ),
               ),
             )

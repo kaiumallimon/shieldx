@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:shieldx/core/widgets/app_snack_bar.dart';
 import 'package:shieldx/features/generator/presentation/pages/generator_page.dart';
+import 'package:shieldx/features/health/presentation/pages/password_health_page.dart';
 import 'package:shieldx/features/settings/presentation/pages/settings_page.dart';
 import 'package:shieldx/features/totp/presentation/pages/totp_page.dart';
 import 'package:shieldx/features/shell/presentation/pages/app_shell_page.dart';
@@ -13,6 +14,7 @@ abstract final class AppRoutes {
   static const generator = '/generator';
   static const totp = '/totp';
   static const settings = '/settings';
+  static const health = '/health';
 }
 
 GoRouter createAppRouter() {
@@ -23,6 +25,10 @@ GoRouter createAppRouter() {
       GoRoute(
         path: AppRoutes.gate,
         builder: (context, state) => const VaultGatePage(),
+      ),
+      GoRoute(
+        path: AppRoutes.health,
+        builder: (context, state) => const PasswordHealthPage(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
