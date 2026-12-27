@@ -6,48 +6,20 @@ class GeneratorPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _PlaceholderPage(
-      title: 'Generator',
-      icon: FluentIcons.wand_24_regular,
-      message: 'Password generator coming soon.',
-    );
-  }
-}
-
-class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage({
-    required this.title,
-    required this.icon,
-    required this.message,
-  });
-
-  final String title;
-  final IconData icon;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 48,
-              color: Theme.of(context).colorScheme.onSurface
-                  .withValues(alpha: 0.35),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface
-                    .withValues(alpha: 0.55),
-              ),
-            ),
-          ],
+      appBar: AppBar(title: const Text('Generator')),
+      body: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+        itemCount: 30,
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
+        itemBuilder: (context, index) => ListTile(
+          tileColor: Theme.of(context).colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          leading: const Icon(FluentIcons.wand_24_regular),
+          title: Text('Generator placeholder ${index + 1}'),
+          subtitle: const Text('Scroll to test the bottom navigation bar'),
         ),
       ),
     );
