@@ -182,8 +182,9 @@ class _LockedViewState extends State<_LockedView> {
                   FilledButton.icon(
                     onPressed: widget.state.busy ? null : _biometricUnlock,
                     style: FilledButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.primary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: Theme.of(context).colorScheme.primary
+                          .withValues(alpha: 0.12),
+                      foregroundColor: Theme.of(context).colorScheme.primary,
                       overlayColor: Colors.transparent,
                       shadowColor: Colors.transparent,
                       splashFactory: NoSplash.splashFactory,
