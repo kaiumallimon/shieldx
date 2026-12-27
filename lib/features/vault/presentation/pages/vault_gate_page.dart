@@ -177,8 +177,16 @@ class _LockedViewState extends State<_LockedView> {
                 ),
                 if (exists && _biometricLabel != null) ...[
                   const SizedBox(height: 12),
-                  OutlinedButton.icon(
+                  FilledButton.icon(
                     onPressed: widget.state.busy ? null : _biometricUnlock,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primary
+                          .withValues(alpha: 0.12),
+                      foregroundColor: Theme.of(context).colorScheme.primary,
+                      overlayColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                      splashFactory: NoSplash.splashFactory,
+                    ),
                     icon: const Icon(
                       FluentIcons.fingerprint_24_regular,
                       size: 20,
