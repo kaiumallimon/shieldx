@@ -15,7 +15,14 @@ void showAppSnackBar(
   final ctx = context ?? messenger?.context;
   if (ctx == null) return;
   final overlay = Overlay.maybeOf(ctx, rootOverlay: true);
-  if (overlay == null) return;
+  if (overlay == null) {
+    final state = messenger ?? ScaffoldMessenger.maybeOf(ctx);
+    state?.hideCurrentSnackBar();
+    state?.showSnackBar(
+      SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+    );
+    return;
+  }
 
   _dismissTimer?.cancel();
   _currentEntry?.remove();
@@ -32,7 +39,9 @@ void showAppSnackBar(
       left: 16,
       right: 16,
       child: IgnorePointer(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
+          heightFactor: 1,
           child: _TopSnackBarPill(
             message: message,
             backgroundColor:
