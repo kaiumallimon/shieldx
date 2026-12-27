@@ -100,8 +100,9 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                             ? TextAlign.center
                             : TextAlign.start,
                         style: TextStyle(
-                          fontSize: shouldCenter ? 20 : 22,
-                          fontWeight: FontWeight.w700,
+                          fontFamily: 'Newsreader',
+                          fontSize: shouldCenter ? 22 : 24,
+                          fontWeight: FontWeight.w600,
                           color: theme.colorScheme.onSurface,
                           letterSpacing: -0.4,
                         ),

@@ -17,8 +17,29 @@ abstract final class AppTheme {
       borderSide: BorderSide(color: border),
     );
 
+    final baseText = Typography.material2021(platform: TargetPlatform.android)
+        .black
+        .apply(fontFamily: 'Inter');
+    TextStyle serif(double size, FontWeight weight) => TextStyle(
+      fontFamily: 'Newsreader',
+      fontSize: size,
+      fontWeight: weight,
+      letterSpacing: -0.3,
+      color: isDark ? Colors.white : Colors.black,
+    );
+
     return ThemeData(
       brightness: brightness,
+      fontFamily: 'Inter',
+      textTheme: baseText.copyWith(
+        displayLarge: serif(40, FontWeight.w500),
+        displayMedium: serif(34, FontWeight.w500),
+        displaySmall: serif(30, FontWeight.w500),
+        headlineLarge: serif(28, FontWeight.w600),
+        headlineMedium: serif(24, FontWeight.w600),
+        headlineSmall: serif(22, FontWeight.w600),
+        titleLarge: serif(22, FontWeight.w600),
+      ),
       scaffoldBackgroundColor: background,
       colorScheme: ColorScheme.fromSeed(
         seedColor: seed,

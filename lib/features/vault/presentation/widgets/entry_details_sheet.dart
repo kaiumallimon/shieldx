@@ -248,7 +248,7 @@ class _DetailRow extends StatelessWidget {
           value,
           style: TextStyle(
             fontSize: 14,
-            fontFamily: monospace ? 'monospace' : null,
+            fontFamily: monospace ? 'JetBrainsMono' : null,
           ),
         ),
       ],
