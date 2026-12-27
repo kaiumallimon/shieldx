@@ -21,13 +21,13 @@ class AppTopBarAction {
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   const AppTopBar({
     super.key,
-    required this.title,
+    this.title,
     this.actions = const [],
     this.onBack,
     this.centerTitle,
   });
 
-  final String title;
+  final String? title;
   final List<AppTopBarAction> actions;
   final VoidCallback? onBack;
   final bool? centerTitle;
@@ -93,7 +93,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                     ],
                     Expanded(
                       child: Text(
-                        title,
+                        title ?? ' ',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: shouldCenter

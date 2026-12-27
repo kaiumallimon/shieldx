@@ -55,7 +55,6 @@ class _EntriesPageState extends State<EntriesPage> {
         return Scaffold(
           extendBodyBehindAppBar: true,
           appBar: AppTopBar(
-            title: 'ShieldX',
             actions: [
               AppTopBarAction(
                 icon: FluentIcons.lock_closed_24_regular,
