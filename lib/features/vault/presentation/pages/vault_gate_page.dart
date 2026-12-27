@@ -61,8 +61,10 @@ class _LockedViewState extends State<_LockedView> {
   }
 
   Future<void> _biometricUnlock() async {
+    FocusScope.of(context).unfocus();
     final password = await BiometricUnlock.unlockPassword();
     if (password == null || !mounted) return;
+    FocusScope.of(context).unfocus();
     context.read<VaultBloc>().add(VaultUnlockSubmitted(password));
   }
 
@@ -74,6 +76,7 @@ class _LockedViewState extends State<_LockedView> {
   }
 
   void _submit() {
+    FocusScope.of(context).unfocus();
     final password = _passwordController.text;
     if (password.length < 8) {
       setState(
@@ -134,6 +137,7 @@ class _LockedViewState extends State<_LockedView> {
                   obscureText: true,
                   showVisibilityToggle: true,
                   autofocus: true,
+                  enabled: !widget.state.busy,
                   textInputAction: exists
                       ? TextInputAction.done
                       : TextInputAction.next,

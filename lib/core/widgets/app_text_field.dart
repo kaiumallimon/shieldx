@@ -13,6 +13,7 @@ class AppTextField extends StatefulWidget {
     this.obscureText = false,
     this.showVisibilityToggle = false,
     this.autofocus = false,
+    this.enabled = true,
     this.keyboardType,
     this.textInputAction,
     this.onSubmitted,
@@ -28,6 +29,7 @@ class AppTextField extends StatefulWidget {
   final bool obscureText;
   final bool showVisibilityToggle;
   final bool autofocus;
+  final bool enabled;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
@@ -51,6 +53,12 @@ class _AppTextFieldState extends State<AppTextField> {
     _focusNode.addListener(() {
       if (mounted) setState(() {});
     });
+  }
+
+  @override
+  void didUpdateWidget(AppTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.enabled && _focusNode.hasFocus) _focusNode.unfocus();
   }
 
   @override
@@ -97,6 +105,7 @@ class _AppTextFieldState extends State<AppTextField> {
           focusNode: _focusNode,
           obscureText: _obscured,
           autofocus: widget.autofocus,
+          enabled: widget.enabled,
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
           onSubmitted: widget.onSubmitted,
