@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/features/settings/presentation/cubit/settings_cubit.dart';
@@ -113,9 +112,7 @@ class _TotpCodeViewState extends State<TotpCodeView> {
             child: CustomPaint(
               painter: _CountdownPainter(
                 fraction: remaining / 30,
-                color: expiring
-                    ? const Color(0xFFFF453A)
-                    : CupertinoColors.activeBlue,
+                color: expiring ? const Color(0xFFFF453A) : Color(0xFF007AFF),
                 trackColor: theme.colorScheme.onSurface.withValues(alpha: 0.12),
               ),
             ),
