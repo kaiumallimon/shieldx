@@ -6,7 +6,10 @@ import 'package:shieldx/core/router/app_router.dart';
 import 'package:shieldx/core/widgets/app_snack_bar.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
+import 'package:shieldx/core/security/biometric_unlock.dart';
+import 'package:shieldx/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:shieldx/features/sync/data/sync_service.dart';
+import 'package:shieldx/features/vault/data/datasources/vault_local_data_source.dart';
 import 'package:shieldx/features/sync/presentation/widgets/sync_password_sheet.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 
@@ -91,21 +94,30 @@ class _SyncSectionState extends State<SyncSection> {
       builder: (_) => const SyncPasswordSheet(
         title: 'Delete sync account?',
         body:
-            'This permanently deletes your sync account and every '
-            'encrypted vault copy on the server. Your local vault on '
-            'this device stays. Enter your master password to confirm.',
+            'This permanently deletes your account everywhere: the '
+            'sync account and every encrypted vault copy on the '
+            'server, and the local vault and settings on this device. '
+            'The app returns to its first-install state. This cannot '
+            'be undone. Enter your master password to confirm.',
         actionLabel: 'Delete account',
         destructive: true,
       ),
     );
     if (password == null || password.isEmpty || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
+    final bloc = context.read<VaultBloc>();
+    final settings = context.read<SettingsCubit>();
+    final router = GoRouter.of(context);
     setState(() => _busy = true);
     try {
       await SyncService.instance.deleteAccount(password);
-      if (!mounted) return;
-      setState(() => _account = null);
-      showAppSnackBar(null, 'Sync account deleted.', messenger: messenger);
+      // Server is gone; now wipe this device back to first install.
+      await VaultLocalDataSource().deleteVaultFile();
+      await BiometricUnlock.disable();
+      await settings.resetToDefaults();
+      bloc.add(const VaultLockRequested());
+      router.go(AppRoutes.gate);
+      showAppSnackBar(null, 'Account deleted.', messenger: messenger);
     } on SyncException catch (error) {
       showAppSnackBar(null, error.message, messenger: messenger);
     } catch (_) {

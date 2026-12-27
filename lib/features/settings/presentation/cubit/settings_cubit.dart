@@ -83,6 +83,15 @@ class SettingsCubit extends Cubit<SettingsState> {
     } catch (_) {}
   }
 
+  /// Back to first-install defaults and removes the settings file.
+  Future<void> resetToDefaults() async {
+    emit(const SettingsState());
+    try {
+      final file = await _file();
+      if (await file.exists()) await file.delete();
+    } catch (_) {}
+  }
+
   void setThemeMode(ThemeMode mode) {
     emit(state.copyWith(themeMode: mode));
     _save();

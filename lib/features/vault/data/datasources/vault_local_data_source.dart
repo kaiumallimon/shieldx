@@ -27,6 +27,17 @@ class VaultLocalDataSource {
 
   Future<void> lockVault() => rust.lockVault();
 
+  /// Deletes the local vault file (account deletion). Locks first so
+  /// decrypted state is cleared from memory.
+  Future<void> deleteVaultFile() async {
+    await rust.lockVault();
+    final path = await _path;
+    for (final candidate in [path, '$path.syncing', '$path.importing']) {
+      final file = File(candidate);
+      if (await file.exists()) await file.delete();
+    }
+  }
+
   Future<List<VaultEntrySummary>> listEntries() async {
     final entries = await rust.listEntries();
     return entries
