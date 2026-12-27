@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:shieldx/core/widgets/app_snack_bar.dart';
@@ -221,17 +222,18 @@ class SettingsPage extends StatelessWidget {
         newPassword: result.$2,
       );
       await BiometricUnlock.updateIfEnabled(result.$2);
-      if (syncUpdated) {
-        // Push the re-wrapped vault so the server copy also opens with
-        // the new password, not just the local file.
-        await SyncService.instance.autoSync();
-      }
       showAppSnackBar(
         null,
         'Master password changed.',
         messenger: messenger,
         type: AppSnackBarType.success,
       );
+      if (syncUpdated) {
+        // Push the re-wrapped vault so the server copy also opens with
+        // the new password. Fire-and-forget: the toast must not wait
+        // on the network.
+        unawaited(SyncService.instance.autoSync());
+      }
     } catch (_) {
       if (syncUpdated) {
         // Local change failed after the server moved: roll the server
