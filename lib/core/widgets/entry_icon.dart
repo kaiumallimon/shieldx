@@ -30,7 +30,9 @@ class _EntryIconState extends State<EntryIcon> {
   File? _file;
 
   String? get _domain {
-    final uri = Uri.tryParse(widget.url.trim());
+    var raw = widget.url.trim();
+    if (raw.isNotEmpty && !raw.contains('://')) raw = 'https://$raw';
+    final uri = Uri.tryParse(raw);
     if (uri == null || uri.host.isEmpty) return null;
     return uri.host.toLowerCase();
   }

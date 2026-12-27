@@ -72,9 +72,14 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
   late final _password = TextEditingController(
     text: widget.existing?.password ?? widget.initialPassword,
   );
-  late final _url = TextEditingController(
-    text: widget.existing?.url ?? 'https://',
-  );
+  late final _url = TextEditingController(text: _initialUrl);
+
+  String get _initialUrl {
+    final url = widget.existing?.url.trim() ?? '';
+    if (url.isEmpty) return 'https://';
+    return url.contains('://') ? url : 'https://$url';
+  }
+
   late final _notes = TextEditingController(text: widget.existing?.notes);
   late final _totpSecret = TextEditingController(
     text: widget.existing?.totpSecret,
