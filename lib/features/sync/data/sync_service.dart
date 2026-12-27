@@ -46,12 +46,16 @@ class SyncService {
 
   static final SyncService instance = SyncService._();
 
-  static const _baseUrl = 'https://shieldx-sync.kalimon291.workers.dev';
-  static const _emailKey = 'shieldx.sync.email';
-  static const _refreshKey = 'shieldx.sync.refresh_token';
-  static const _versionKey = 'shieldx.sync.version';
-  static const _lastSyncKey = 'shieldx.sync.last_synced_at';
-  static const _blobHashKey = 'shieldx.sync.blob_hash';
+  // Config comes from the project .env via --dart-define-from-file
+  // (see .env.example). None of these are secrets: the base URL is
+  // public, and the rest are secure-storage key names, not values.
+  // The actual tokens live in flutter_secure_storage.
+  static const _baseUrl = String.fromEnvironment('SYNC_BASE_URL');
+  static const _emailKey = String.fromEnvironment('SYNC_EMAIL_KEY');
+  static const _refreshKey = String.fromEnvironment('SYNC_REFRESH_KEY');
+  static const _versionKey = String.fromEnvironment('SYNC_VERSION_KEY');
+  static const _lastSyncKey = String.fromEnvironment('SYNC_LAST_SYNC_KEY');
+  static const _blobHashKey = String.fromEnvironment('SYNC_BLOB_HASH_KEY');
 
   final _storage = const FlutterSecureStorage();
   final _vault = VaultLocalDataSource();
