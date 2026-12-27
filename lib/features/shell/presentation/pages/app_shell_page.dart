@@ -15,14 +15,75 @@ class AppShellPage extends StatefulWidget {
 class _AppShellPageState extends State<AppShellPage> {
   final _navController = CollapsibleFloatingNavController();
 
+  static const _destinations = [
+    (
+      icon: FluentIcons.shield_24_regular,
+      selectedIcon: FluentIcons.shield_24_filled,
+      label: 'Vault',
+    ),
+    (
+      icon: FluentIcons.wand_24_regular,
+      selectedIcon: FluentIcons.wand_24_filled,
+      label: 'Generator',
+    ),
+    (
+      icon: FluentIcons.settings_24_regular,
+      selectedIcon: FluentIcons.settings_24_filled,
+      label: 'Settings',
+    ),
+  ];
+
   @override
   void dispose() {
     _navController.dispose();
     super.dispose();
   }
 
+  void _onDestinationSelected(int index) {
+    widget.navigationShell.goBranch(
+      index,
+      initialLocation: index == widget.navigationShell.currentIndex,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isLargeScreen = MediaQuery.sizeOf(context).width >= 840;
+    final theme = Theme.of(context);
+
+    if (isLargeScreen) {
+      return Scaffold(
+        body: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: widget.navigationShell.currentIndex,
+              onDestinationSelected: _onDestinationSelected,
+              labelType: NavigationRailLabelType.all,
+              backgroundColor: theme.colorScheme.surface,
+              indicatorColor: theme.colorScheme.primary.withValues(alpha: 0.16),
+              selectedIconTheme: IconThemeData(
+                color: theme.colorScheme.primary,
+              ),
+              destinations: [
+                for (final destination in _destinations)
+                  NavigationRailDestination(
+                    icon: Icon(destination.icon),
+                    selectedIcon: Icon(destination.selectedIcon),
+                    label: Text(destination.label),
+                  ),
+              ],
+            ),
+            VerticalDivider(
+              width: 1,
+              thickness: 1,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.08),
+            ),
+            Expanded(child: widget.navigationShell),
+          ],
+        ),
+      );
+    }
+
     return Scaffold(
       extendBody: true,
       body: NotificationListener<ScrollNotification>(
@@ -33,30 +94,16 @@ class _AppShellPageState extends State<AppShellPage> {
         valueListenable: _navController.collapsed,
         builder: (context, collapsed, _) => CollapsibleFloatingNav(
           selectedIndex: widget.navigationShell.currentIndex,
-          onDestinationSelected: (index) {
-            widget.navigationShell.goBranch(
-              index,
-              initialLocation: index == widget.navigationShell.currentIndex,
-            );
-          },
+          onDestinationSelected: _onDestinationSelected,
           collapsed: collapsed,
           onExpand: _navController.expand,
-          items: const [
-            CollapsibleFloatingNavItem(
-              icon: FluentIcons.shield_24_regular,
-              selectedIcon: FluentIcons.shield_24_filled,
-              label: 'Vault',
-            ),
-            CollapsibleFloatingNavItem(
-              icon: FluentIcons.wand_24_regular,
-              selectedIcon: FluentIcons.wand_24_filled,
-              label: 'Generator',
-            ),
-            CollapsibleFloatingNavItem(
-              icon: FluentIcons.settings_24_regular,
-              selectedIcon: FluentIcons.settings_24_filled,
-              label: 'Settings',
-            ),
+          items: [
+            for (final destination in _destinations)
+              CollapsibleFloatingNavItem(
+                icon: destination.icon,
+                selectedIcon: destination.selectedIcon,
+                label: destination.label,
+              ),
           ],
         ),
       ),
