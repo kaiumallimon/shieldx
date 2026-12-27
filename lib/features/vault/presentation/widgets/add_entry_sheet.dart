@@ -259,29 +259,31 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Icon(
-                  _favourite
-                      ? FluentIcons.star_24_filled
-                      : FluentIcons.star_24_regular,
-                  size: 20,
-                  color: _favourite
-                      ? const Color(0xFFFF9F0A)
-                      : Theme.of(context).colorScheme.onSurface
-                            .withValues(alpha: 0.5),
-                ),
-                const SizedBox(width: 10),
-                const Expanded(
-                  child: Text('Favourite', style: TextStyle(fontSize: 15)),
-                ),
-                CupertinoSwitch(
-                  value: _favourite,
-                  onChanged: (value) => setState(() => _favourite = value),
-                ),
-              ],
-            ),
+          ],
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(
+                _favourite
+                    ? FluentIcons.star_24_filled
+                    : FluentIcons.star_24_regular,
+                size: 20,
+                color: _favourite
+                    ? const Color(0xFFFF9F0A)
+                    : Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: 0.5),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text('Favourite', style: TextStyle(fontSize: 15)),
+              ),
+              CupertinoSwitch(
+                value: _favourite,
+                onChanged: (value) => setState(() => _favourite = value),
+              ),
+            ],
+          ),
+          if (!widget.titleUsernameOnly) ...[
             const SizedBox(height: 12),
             AppTextField(
               controller: _totpSecret,
