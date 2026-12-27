@@ -273,14 +273,37 @@ async function deleteAccount(request, env) {
   return json({ ok: true });
 }
 
+async function listVaultVersions(request, env) {
+  const userId = await requireUser(request, env);
+  if (!userId) return error("Unauthorized.", 401);
+  const rows = await env.DB.prepare(
+    "SELECT version, updated_at FROM vaults WHERE user_id = ? ORDER BY version DESC",
+  )
+    .bind(userId)
+    .all();
+  return json({
+    versions: rows.results.map((row) => ({
+      version: row.version,
+      updatedAt: row.updated_at,
+    })),
+  });
+}
+
 async function getVault(request, env) {
   const userId = await requireUser(request, env);
   if (!userId) return error("Unauthorized.", 401);
-  const row = await env.DB.prepare(
-    "SELECT version, blob, updated_at FROM vaults WHERE user_id = ? ORDER BY version DESC LIMIT 1",
-  )
-    .bind(userId)
-    .first();
+  const wanted = Number(new URL(request.url).searchParams.get("version"));
+  const row = Number.isInteger(wanted) && wanted > 0
+    ? await env.DB.prepare(
+        "SELECT version, blob, updated_at FROM vaults WHERE user_id = ? AND version = ?",
+      )
+        .bind(userId, wanted)
+        .first()
+    : await env.DB.prepare(
+        "SELECT version, blob, updated_at FROM vaults WHERE user_id = ? ORDER BY version DESC LIMIT 1",
+      )
+        .bind(userId)
+        .first();
   if (!row) return json({ version: 0, blob: null, updatedAt: null });
   return json({ version: row.version, blob: row.blob, updatedAt: row.updated_at });
 }
@@ -336,6 +359,8 @@ export default {
           return changeAuth(request, env);
         case "DELETE /v1/account":
           return deleteAccount(request, env);
+        case "GET /v1/vault/versions":
+          return listVaultVersions(request, env);
         case "GET /v1/vault":
           return getVault(request, env);
         case "PUT /v1/vault":

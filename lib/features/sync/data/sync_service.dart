@@ -34,6 +34,13 @@ class SyncAccount {
   final DateTime? lastSyncedAt;
 }
 
+class VaultVersion {
+  const VaultVersion({required this.version, required this.updatedAt});
+
+  final int version;
+  final DateTime updatedAt;
+}
+
 class SyncService {
   SyncService._();
 
@@ -184,6 +191,54 @@ class SyncService {
     ]) {
       await _storage.delete(key: key);
     }
+  }
+
+  /// Server-kept encrypted vault versions, newest first.
+  Future<List<VaultVersion>> listVersions() async {
+    final response = await _request('GET', '/v1/vault/versions');
+    final versions = response['versions'] as List<dynamic>? ?? const [];
+    return [
+      for (final entry in versions)
+        VaultVersion(
+          version: (entry as Map<String, dynamic>)['version'] as int,
+          updatedAt: DateTime.fromMillisecondsSinceEpoch(
+            (entry['updatedAt'] as int) * 1000,
+          ),
+        ),
+    ];
+  }
+
+  /// Replaces the local vault with an older server version and unlocks
+  /// it. The current local blob is kept in memory and restored if the
+  /// older version does not open with the entered password (for example
+  /// it predates a master-password change), so a failed restore never
+  /// loses the current vault. The restored vault is then pushed as the
+  /// newest version so other devices converge on it.
+  Future<void> restoreVersion(int version, String masterPassword) async {
+    final response = await _request('GET', '/v1/vault?version=$version');
+    final blob = response['blob'] as String?;
+    if (blob == null) {
+      throw const SyncException('That version is no longer available.');
+    }
+    final backup = await _vault.readVaultBlob();
+    await _vault.writeVaultBlob(blob);
+    try {
+      await _vault.unlockVault(masterPassword);
+    } catch (_) {
+      await _vault.writeVaultBlob(backup);
+      try {
+        await _vault.unlockVault(masterPassword);
+      } catch (_) {
+        // Entered password opens neither; leave vault locked as found.
+      }
+      throw const SyncException(
+        'That version does not open with this master password. '
+        'Your current vault was kept.',
+      );
+    }
+    final account = await this.account();
+    await _recordSynced(account?.lastVersion ?? version, blob);
+    await syncNow(masterPassword: masterPassword);
   }
 
   Future<void> signOut() async {

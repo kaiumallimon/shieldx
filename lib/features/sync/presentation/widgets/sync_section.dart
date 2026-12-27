@@ -190,6 +190,182 @@ class _SyncSectionState extends State<SyncSection> {
     }
   }
 
+  Future<void> _versionHistory() async {
+    final picked = await showModalSheet<VaultVersion>(
+      context: context,
+      headerBuilder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Version history',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Close',
+                onPressed: () => Navigator.of(sheetContext).pop(),
+                style: IconButton.styleFrom(
+                  backgroundColor: theme.colorScheme.onSurface.withValues(
+                    alpha: 0.08,
+                  ),
+                ),
+                icon: const Icon(FluentIcons.dismiss_24_regular, size: 18),
+              ),
+            ],
+          ),
+        );
+      },
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
+          child: FutureBuilder<List<VaultVersion>>(
+            future: SyncService.instance.listVersions(),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState != ConnectionState.done) {
+                return const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 32),
+                  child: Center(child: AppLoading(size: 28)),
+                );
+              }
+              if (snapshot.hasError || (snapshot.data?.isEmpty ?? true)) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: Text(
+                    snapshot.hasError
+                        ? 'Could not load version history. Try again.'
+                        : 'No synced versions yet. Sync once and versions '
+                              'will appear here.',
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.5,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    ),
+                  ),
+                );
+              }
+              final versions = snapshot.data!;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'The server keeps your last 20 encrypted versions. '
+                    'Restoring one replaces the vault on this device '
+                    'and becomes the newest version everywhere.',
+                    style: TextStyle(
+                      fontSize: 13,
+                      height: 1.5,
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surface,
+                      borderRadius: BorderRadius.circular(26),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(26),
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < versions.length; i++) ...[
+                              if (i > 0) const Divider(height: 1, indent: 18),
+                              InkWell(
+                                onTap: i == 0
+                                    ? null
+                                    : () =>
+                                          Navigator.of(sheetContext)
+                                              .pop(versions[i]),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 16,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          'Version ${versions[i].version}',
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        i == 0
+                                            ? 'Current'
+                                            : _lastSyncedLabel(
+                                                versions[i].updatedAt,
+                                              ),
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: theme.colorScheme.onSurface
+                                              .withValues(alpha: 0.55),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        );
+      },
+    );
+    if (picked == null || !mounted) return;
+    final password = await showModalSheet<String>(
+      context: context,
+      builder: (_) => SyncPasswordSheet(
+        title: 'Restore version ${picked.version}?',
+        body:
+            'This replaces the vault on this device with the version '
+            'from ${_lastSyncedLabel(picked.updatedAt)}. Entries added '
+            'after that will be gone. Enter your master password to '
+            'confirm.',
+        actionLabel: 'Restore',
+        destructive: true,
+      ),
+    );
+    if (password == null || password.isEmpty || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final bloc = context.read<VaultBloc>();
+    setState(() => _busy = true);
+    try {
+      await SyncService.instance.restoreVersion(picked.version, password);
+      bloc.add(const VaultEntriesReloadRequested());
+      await _load();
+      showAppSnackBar(
+        null,
+        'Restored version ${picked.version}.',
+        messenger: messenger,
+      );
+    } on SyncException catch (error) {
+      showAppSnackBar(null, error.message, messenger: messenger);
+    } catch (_) {
+      showAppSnackBar(null, 'Restore failed. Try again.', messenger: messenger);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _run(
     Future<SyncOutcome> Function() action, {
     required String successMessage,
@@ -366,6 +542,14 @@ class _SyncSectionState extends State<SyncSection> {
           value: '',
           onTap: _busy ? null : _syncNow,
           busy: _busy,
+        ),
+        const Divider(height: 1, indent: 56),
+        _row(
+          theme,
+          icon: FluentIcons.history_24_regular,
+          label: 'Version history',
+          value: '',
+          onTap: _busy ? null : _versionHistory,
         ),
         const Divider(height: 1, indent: 56),
         _row(
