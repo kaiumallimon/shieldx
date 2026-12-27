@@ -41,13 +41,12 @@ class AppTextField extends StatefulWidget {
 class _AppTextFieldState extends State<AppTextField> {
   final _focusNode = FocusNode();
   late bool _obscured = widget.obscureText;
-  bool _focused = false;
 
   @override
   void initState() {
     super.initState();
     _focusNode.addListener(() {
-      if (mounted) setState(() => _focused = _focusNode.hasFocus);
+      if (mounted) setState(() {});
     });
   }
 
@@ -90,72 +89,57 @@ class _AppTextFieldState extends State<AppTextField> {
             ),
           ),
         ),
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 160),
-          curve: Curves.easeOut,
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            boxShadow: _focused
-                ? [
-                    BoxShadow(
-                      color: theme.colorScheme.primary.withValues(alpha: 0.18),
-                      blurRadius: 0,
-                      spreadRadius: 3,
-                    ),
-                  ]
-                : null,
-          ),
-          child: TextField(
-            controller: widget.controller,
-            focusNode: _focusNode,
-            obscureText: _obscured,
-            autofocus: widget.autofocus,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            onSubmitted: widget.onSubmitted,
-            minLines: widget.minLines,
-            maxLines: widget.maxLines,
-            style: const TextStyle(fontSize: 16),
-            cursorColor: theme.colorScheme.primary,
-            decoration: InputDecoration(
-              hintText: widget.hintText,
-              hintStyle: TextStyle(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
-              ),
-              filled: true,
-              fillColor: fillColor,
-              isDense: true,
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 18,
-                vertical: widget.isTextArea ? 16 : 15,
-              ),
-              prefixIcon: widget.prefixIcon == null
-                  ? null
-                  : Icon(
-                      widget.prefixIcon,
+        TextField(
+          controller: widget.controller,
+          focusNode: _focusNode,
+          obscureText: _obscured,
+          autofocus: widget.autofocus,
+          keyboardType: widget.keyboardType,
+          textInputAction: widget.textInputAction,
+          onSubmitted: widget.onSubmitted,
+          minLines: widget.minLines,
+          maxLines: widget.maxLines,
+          style: const TextStyle(fontSize: 16),
+          cursorColor: theme.colorScheme.onSurface,
+          decoration: InputDecoration(
+            hintText: widget.hintText,
+            hintStyle: TextStyle(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
+            ),
+            filled: true,
+            fillColor: fillColor,
+            isDense: true,
+            contentPadding: EdgeInsets.symmetric(
+              horizontal: 18,
+              vertical: widget.isTextArea ? 16 : 15,
+            ),
+            prefixIcon: widget.prefixIcon == null
+                ? null
+                : Icon(
+                    widget.prefixIcon,
+                    size: 20,
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+                  ),
+            suffixIcon: widget.showVisibilityToggle
+                ? IconButton(
+                    tooltip: _obscured ? 'Show password' : 'Hide password',
+                    onPressed: () => setState(() => _obscured = !_obscured),
+                    icon: Icon(
+                      _obscured
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
                       size: 20,
                       color: theme.colorScheme.onSurface.withValues(
                         alpha: 0.45,
                       ),
                     ),
-              suffixIcon: widget.showVisibilityToggle
-                  ? IconButton(
-                      tooltip: _obscured ? 'Show password' : 'Hide password',
-                      onPressed: () => setState(() => _obscured = !_obscured),
-                      icon: Icon(
-                        _obscured
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        size: 20,
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.45,
-                        ),
-                      ),
-                    )
-                  : null,
-              border: border(Colors.transparent, 0),
-              enabledBorder: border(Colors.transparent, 0),
-              focusedBorder: border(theme.colorScheme.primary, 1.5),
+                  )
+                : null,
+            border: border(Colors.transparent, 0),
+            enabledBorder: border(Colors.transparent, 0),
+            focusedBorder: border(
+              theme.colorScheme.onSurface.withValues(alpha: 0.25),
+              1.2,
             ),
           ),
         ),
