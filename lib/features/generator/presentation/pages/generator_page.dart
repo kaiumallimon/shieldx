@@ -145,27 +145,65 @@ class _GeneratorPageState extends State<GeneratorPage> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 90, 16, 120),
               children: [
-                CupertinoSlidingSegmentedControl<_Mode>(
-                  groupValue: _mode,
-                  children: const {
-                    _Mode.password: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 6),
-                      child: Text('Password'),
-                    ),
-                    _Mode.passphrase: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 6),
-                      child: Text('Passphrase'),
-                    ),
-                    _Mode.pin: Padding(
-                      padding: EdgeInsets.symmetric(vertical: 6),
-                      child: Text('PIN'),
-                    ),
-                  },
-                  onValueChanged: (mode) {
-                    if (mode == null) return;
-                    setState(() => _mode = mode);
-                    _regenerate();
-                  },
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    children: [
+                      for (final (mode, label) in [
+                        (_Mode.password, 'Password'),
+                        (_Mode.passphrase, 'Passphrase'),
+                        (_Mode.pin, 'PIN'),
+                      ])
+                        Expanded(
+                          child: GestureDetector(
+                            onTap: () {
+                              if (_mode == mode) return;
+                              setState(() => _mode = mode);
+                              _regenerate();
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              curve: Curves.easeOut,
+                              padding: const EdgeInsets.symmetric(vertical: 9),
+                              decoration: BoxDecoration(
+                                color: _mode == mode
+                                    ? theme.colorScheme.surface
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(999),
+                                boxShadow: _mode == mode
+                                    ? [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.08,
+                                          ),
+                                          blurRadius: 6,
+                                          offset: const Offset(0, 1),
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: Text(
+                                label,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: _mode == mode
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: _mode == mode ? 1 : 0.55,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 20),
                 Container(
