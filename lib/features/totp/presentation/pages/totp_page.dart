@@ -2,6 +2,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
+import 'package:shieldx/core/widgets/sliding_pills.dart';
 import 'package:shieldx/features/totp/presentation/widgets/totp_code_view.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
@@ -18,6 +19,7 @@ class TotpPage extends StatefulWidget {
 
 class _TotpPageState extends State<TotpPage> {
   String _query = '';
+  String _filter = '';
 
   @override
   Widget build(BuildContext context) {
@@ -28,15 +30,22 @@ class _TotpPageState extends State<TotpPage> {
             ? state.entries.where((entry) => entry.hasTotp).toList()
             : const <VaultEntrySummary>[];
         final query = _query.trim().toLowerCase();
-        final filtered = query.isEmpty
-            ? entries
-            : entries
-                  .where(
-                    (entry) =>
-                        entry.title.toLowerCase().contains(query) ||
-                        entry.username.toLowerCase().contains(query),
-                  )
-                  .toList();
+        final filtered = entries.where((entry) {
+          final matchesFilter = switch (_filter) {
+            '' => true,
+            'favourites' => entry.favourite,
+            _ => entry.category == _filter,
+          };
+          final matchesQuery =
+              query.isEmpty ||
+              entry.title.toLowerCase().contains(query) ||
+              entry.username.toLowerCase().contains(query) ||
+              entry.category.toLowerCase().contains(query);
+          return matchesFilter && matchesQuery;
+        }).toList();
+        final usedCategories = vaultCategories
+            .where((c) => entries.any((e) => e.category == c))
+            .toList();
 
         return Scaffold(
           extendBodyBehindAppBar: true,
@@ -93,12 +102,43 @@ class _TotpPageState extends State<TotpPage> {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 14),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: SlidingPills(
+                        items: [
+                          const SlidingPillItem(label: 'All'),
+                          const SlidingPillItem(
+                            label: 'Favourites',
+                            icon: Icon(
+                              FluentIcons.star_24_filled,
+                              size: 14,
+                              color: Color(0xFFFF9F0A),
+                            ),
+                          ),
+                          for (final category in usedCategories)
+                            SlidingPillItem(label: category),
+                        ],
+                        selectedIndex: switch (_filter) {
+                          '' => 0,
+                          'favourites' => 1,
+                          _ => 2 + usedCategories.indexOf(_filter),
+                        },
+                        onChanged: (index) => setState(
+                          () => _filter = switch (index) {
+                            0 => '',
+                            1 => 'favourites',
+                            _ => usedCategories[index - 2],
+                          },
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     if (filtered.isEmpty)
                       Padding(
                         padding: const EdgeInsets.only(top: 40),
                         child: Text(
-                          'No codes match your search.',
+                          'No codes match.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14,

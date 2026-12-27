@@ -230,36 +230,33 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
               keyboardType: TextInputType.url,
             ),
           ],
-          if (!widget.titleUsernameOnly) ...[
-            const SizedBox(height: 16),
-            Text(
-              'Category',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: Theme.of(context).colorScheme.onSurface
-                    .withValues(alpha: 0.65),
+          const SizedBox(height: 16),
+          Text(
+            'Category',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.onSurface
+                  .withValues(alpha: 0.65),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SlidingPills(
+              items: [
+                const SlidingPillItem(label: 'None'),
+                for (final category in vaultCategories)
+                  SlidingPillItem(label: category),
+              ],
+              selectedIndex: _category.isEmpty
+                  ? 0
+                  : 1 + vaultCategories.indexOf(_category),
+              onChanged: (index) => setState(
+                () => _category = index == 0 ? '' : vaultCategories[index - 1],
               ),
             ),
-            const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: SlidingPills(
-                items: [
-                  const SlidingPillItem(label: 'None'),
-                  for (final category in vaultCategories)
-                    SlidingPillItem(label: category),
-                ],
-                selectedIndex: _category.isEmpty
-                    ? 0
-                    : 1 + vaultCategories.indexOf(_category),
-                onChanged: (index) => setState(
-                  () =>
-                      _category = index == 0 ? '' : vaultCategories[index - 1],
-                ),
-              ),
-            ),
-          ],
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
