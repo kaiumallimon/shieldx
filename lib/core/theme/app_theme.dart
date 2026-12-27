@@ -11,7 +11,7 @@ abstract final class AppTheme {
     final background = isDark
         ? const Color(0xFF0A0A0B)
         : const Color(0xFFF5F5F7);
-    final surface = isDark ? const Color(0xFF141416) : Colors.white;
+    final surface = isDark ? const Color(0xFF1C1C1E) : Colors.white;
     final border = isDark ? const Color(0xFF26262A) : const Color(0xFFE2E2E7);
 
     final outline = OutlineInputBorder(

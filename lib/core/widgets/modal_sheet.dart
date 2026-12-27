@@ -29,7 +29,7 @@ class _ModalSheet extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(12, 0, 12, 12 + bottomInset),
       child: Container(
         decoration: BoxDecoration(
-          color: isDark ? theme.colorScheme.surface : const Color(0xFFF7F7F5),
+          color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7),
           borderRadius: BorderRadius.circular(32),
           border: Border.all(
             color: (isDark ? Colors.white : Colors.black).withValues(
