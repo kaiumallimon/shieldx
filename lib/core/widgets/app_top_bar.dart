@@ -61,7 +61,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                 valueListenable: fadeVisible,
                 builder: (context, visible, child) => AnimatedOpacity(
                   opacity: visible ? 1 : 0,
-                  duration: const Duration(milliseconds: 200),
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOut,
                   child: child,
                 ),
                 child: DecoratedBox(
@@ -71,14 +72,11 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                       end: Alignment.bottomCenter,
                       colors: [
                         bg.withValues(alpha: 1),
-                        bg.withValues(alpha: 1),
-                        bg.withValues(alpha: 0.96),
-                        bg.withValues(alpha: 0.84),
-                        bg.withValues(alpha: 0.60),
-                        bg.withValues(alpha: 0.30),
+                        bg.withValues(alpha: 0.90),
+                        bg.withValues(alpha: 0.50),
                         bg.withValues(alpha: 0),
                       ],
-                      stops: const [0, 0.42, 0.58, 0.70, 0.82, 0.92, 1],
+                      stops: const [0, 0.45, 0.80, 1],
                     ),
                   ),
                 ),

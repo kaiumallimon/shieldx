@@ -82,6 +82,7 @@ class _AutoLock extends StatefulWidget {
 
 class _AutoLockState extends State<_AutoLock> with WidgetsBindingObserver {
   Timer? _timer;
+  DateTime _lastRestart = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
   void initState() {
@@ -98,6 +99,9 @@ class _AutoLockState extends State<_AutoLock> with WidgetsBindingObserver {
   }
 
   void _restart() {
+    final now = DateTime.now();
+    if (now.difference(_lastRestart).inSeconds < 5) return;
+    _lastRestart = now;
     _timer?.cancel();
     final minutes = context.read<SettingsCubit>().state.autoLockMinutes;
     if (minutes <= 0) return;
