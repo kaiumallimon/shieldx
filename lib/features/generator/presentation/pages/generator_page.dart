@@ -69,7 +69,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
     }
   }
 
-  Future<void> _regenerate() async {
+  Future<void> _regenerate({bool recordHistory = false}) async {
     final String generated;
     switch (_mode) {
       case _Mode.password:
@@ -94,7 +94,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
     }
     if (!mounted) return;
     setState(() {
-      if (_password.isNotEmpty && _password != generated) {
+      if (recordHistory && _password.isNotEmpty && _password != generated) {
         _history.insert(0, _password);
         if (_history.length > 5) _history.removeLast();
       }
@@ -151,57 +151,72 @@ class _GeneratorPageState extends State<GeneratorPage> {
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(999),
                   ),
-                  child: Row(
+                  child: Stack(
                     children: [
-                      for (final (mode, label) in [
-                        (_Mode.password, 'Password'),
-                        (_Mode.passphrase, 'Passphrase'),
-                        (_Mode.pin, 'PIN'),
-                      ])
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () {
-                              if (_mode == mode) return;
-                              setState(() => _mode = mode);
-                              _regenerate();
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              curve: Curves.easeOut,
-                              padding: const EdgeInsets.symmetric(vertical: 9),
+                      Positioned.fill(
+                        child: AnimatedAlign(
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeOutCubic,
+                          alignment: Alignment(
+                            -1 + _mode.index * 1.0,
+                            0,
+                          ),
+                          child: FractionallySizedBox(
+                            widthFactor: 1 / 3,
+                            heightFactor: 1,
+                            child: Container(
                               decoration: BoxDecoration(
-                                color: _mode == mode
-                                    ? theme.colorScheme.surface
-                                    : Colors.transparent,
+                                color: theme.colorScheme.surface,
                                 borderRadius: BorderRadius.circular(999),
-                                boxShadow: _mode == mode
-                                    ? [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.08,
-                                          ),
-                                          blurRadius: 6,
-                                          offset: const Offset(0, 1),
-                                        ),
-                                      ]
-                                    : null,
-                              ),
-                              child: Text(
-                                label,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: _mode == mode
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                  color: theme.colorScheme.onSurface.withValues(
-                                    alpha: _mode == mode ? 1 : 0.55,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.08),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 1),
                                   ),
-                                ),
+                                ],
                               ),
                             ),
                           ),
                         ),
+                      ),
+                      Row(
+                        children: [
+                          for (final (mode, label) in [
+                            (_Mode.password, 'Password'),
+                            (_Mode.passphrase, 'Passphrase'),
+                            (_Mode.pin, 'PIN'),
+                          ])
+                            Expanded(
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () {
+                                  if (_mode == mode) return;
+                                  setState(() => _mode = mode);
+                                  _regenerate();
+                                },
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 9),
+                                  child: Text(
+                                    label,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: _mode == mode
+                                          ? FontWeight.w600
+                                          : FontWeight.w500,
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(
+                                            alpha: _mode == mode ? 1 : 0.55,
+                                          ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -256,7 +271,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
                             label: const Text('Copy'),
                           ),
                           FilledButton.icon(
-                            onPressed: _regenerate,
+                            onPressed: () => _regenerate(recordHistory: true),
                             style: FilledButton.styleFrom(
                               backgroundColor: theme.colorScheme.primary
                                   .withValues(alpha: 0.12),
