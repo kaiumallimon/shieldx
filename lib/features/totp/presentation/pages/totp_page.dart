@@ -122,7 +122,7 @@ class TotpPage extends StatelessWidget {
           final details = await context.read<VaultRepository>().getEntry(
             entry.id,
           );
-          if (context.mounted && details != null) {
+          if (context.mounted) {
             await showEditEntrySheet(context, details, titleUsernameOnly: true);
           }
           return false;
