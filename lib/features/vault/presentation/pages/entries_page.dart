@@ -263,7 +263,7 @@ class _EntriesPageState extends State<EntriesPage> {
             const SizedBox(height: 20),
             FilledButton(
               onPressed: () => showAddEntrySheet(context),
-              child: const Text('Add entry'),
+              child: const Text('Add password'),
             ),
           ],
         ],

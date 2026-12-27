@@ -185,7 +185,7 @@ class VaultHero extends StatelessWidget {
                             : Colors.white,
                       ),
                       icon: const Icon(FluentIcons.add_24_regular, size: 18),
-                      label: const Text('Add entry'),
+                      label: const Text('Add password'),
                     ),
                   ),
                 ],
