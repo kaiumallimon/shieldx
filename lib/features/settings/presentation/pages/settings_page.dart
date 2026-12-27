@@ -209,18 +209,35 @@ class SettingsPage extends StatelessWidget {
     );
     if (result == null) return;
     var syncUpdated = false;
+    var localChanged = false;
     try {
-      // Update the sync sign-in key first. If that fails, abort before
-      // touching the local vault so both stay on the same password.
-      syncUpdated = await SyncService.instance.changeAuthKey(
-        currentPassword: result.$1,
-        newPassword: result.$2,
-      );
-      await rust.changeMasterPassword(
-        path: path,
-        currentPassword: result.$1,
-        newPassword: result.$2,
-      );
+      // Server key rotation and the local re-wrap each run two Argon2
+      // derivations. Running them one after another made the toast
+      // take 5-6 seconds, so they run in parallel and whichever side
+      // succeeded alone is rolled back on failure.
+      final results = await Future.wait<bool>([
+        SyncService.instance
+            .changeAuthKey(currentPassword: result.$1, newPassword: result.$2)
+            .then((value) {
+              syncUpdated = value;
+              return true;
+            })
+            .catchError((_) => false),
+        rust
+            .changeMasterPassword(
+              path: path,
+              currentPassword: result.$1,
+              newPassword: result.$2,
+            )
+            .then((_) {
+              localChanged = true;
+              return true;
+            })
+            .catchError((_) => false),
+      ]);
+      if (!results[0] || !results[1]) {
+        throw StateError('password change failed');
+      }
       await BiometricUnlock.updateIfEnabled(result.$2);
       showAppSnackBar(
         null,
@@ -236,10 +253,17 @@ class SettingsPage extends StatelessWidget {
       }
     } catch (_) {
       if (syncUpdated) {
-        // Local change failed after the server moved: roll the server
-        // back so sync sign-in matches the unchanged vault.
         try {
           await SyncService.instance.changeAuthKey(
+            currentPassword: result.$2,
+            newPassword: result.$1,
+          );
+        } catch (_) {}
+      }
+      if (localChanged) {
+        try {
+          await rust.changeMasterPassword(
+            path: path,
             currentPassword: result.$2,
             newPassword: result.$1,
           );
