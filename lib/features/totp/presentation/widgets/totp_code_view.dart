@@ -1,4 +1,7 @@
 import 'dart:async';
+
+import 'package:shieldx/core/widgets/app_snack_bar.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -68,12 +71,9 @@ class _TotpCodeViewState extends State<TotpCodeView> {
       }
     });
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Code copied. Clipboard clears in $clearSeconds seconds.',
-        ),
-      ),
+    showAppSnackBar(
+      context,
+      'Code copied. Clipboard clears in $clearSeconds seconds.',
     );
   }
 

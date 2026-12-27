@@ -1,4 +1,5 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:shieldx/core/widgets/app_snack_bar.dart';
 
 import 'dart:async';
 
@@ -60,13 +61,10 @@ class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
       }
     });
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Password copied. Clipboard clears in '
-          '$clearSeconds seconds.',
-        ),
-      ),
+    showAppSnackBar(
+      context,
+      'Password copied. Clipboard clears in '
+      '$clearSeconds seconds.',
     );
   }
 

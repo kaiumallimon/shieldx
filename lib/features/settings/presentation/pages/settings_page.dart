@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:shieldx/core/widgets/app_snack_bar.dart';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
@@ -208,14 +210,12 @@ class SettingsPage extends StatelessWidget {
         newPassword: result.$2,
       );
       await BiometricUnlock.updateIfEnabled(result.$2);
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Master password changed.')),
-      );
+      showAppSnackBar(null, 'Master password changed.', messenger: messenger);
     } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Could not change password. Check current password.'),
-        ),
+      showAppSnackBar(
+        null,
+        'Could not change password. Check current password.',
+        messenger: messenger,
       );
     }
     // Keep bloc referenced so lint stays quiet about unused reads.
@@ -231,9 +231,7 @@ class SettingsPage extends StatelessWidget {
       bytes: await source.readAsBytes(),
     );
     if (destination == null) return;
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Encrypted vault exported.')),
-    );
+    showAppSnackBar(null, 'Encrypted vault exported.', messenger: messenger);
   }
 
   Future<void> _import(BuildContext context) async {
@@ -262,8 +260,10 @@ class SettingsPage extends StatelessWidget {
     await File(path).copy(destination.path);
     bloc.add(const VaultLockRequested());
     router.go(AppRoutes.gate);
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Vault imported. Unlock to continue.')),
+    showAppSnackBar(
+      null,
+      'Vault imported. Unlock to continue.',
+      messenger: messenger,
     );
   }
 }
@@ -823,21 +823,17 @@ class _BiometricRowState extends State<_BiometricRow> {
       );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Wrong master password.')));
+        ScaffoldMessenger.of(context);
+        showAppSnackBar(context, 'Wrong master password.');
       }
       return;
     }
     final ok = await BiometricUnlock.enable(password);
     if (!mounted) return;
     setState(() => _enabled = ok);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          ok ? 'Biometric unlock enabled.' : 'Biometric check cancelled.',
-        ),
-      ),
+    showAppSnackBar(
+      context,
+      ok ? 'Biometric unlock enabled.' : 'Biometric check cancelled.',
     );
   }
 

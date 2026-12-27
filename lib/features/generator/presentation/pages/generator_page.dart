@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:shieldx/core/widgets/app_snack_bar.dart';
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/services.dart';
@@ -113,13 +115,10 @@ class _GeneratorPageState extends State<GeneratorPage> {
   Future<void> _copy(String value) async {
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Password copied. Clipboard clears in '
-          '${context.read<SettingsCubit>().state.clipboardSeconds} seconds.',
-        ),
-      ),
+    showAppSnackBar(
+      context,
+      'Password copied. Clipboard clears in '
+      '${context.read<SettingsCubit>().state.clipboardSeconds} seconds.',
     );
     Future.delayed(
       Duration(seconds: context.read<SettingsCubit>().state.clipboardSeconds),

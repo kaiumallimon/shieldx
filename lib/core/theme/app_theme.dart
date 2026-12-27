@@ -19,7 +19,9 @@ abstract final class AppTheme {
     );
 
     final typo = Typography.material2021(platform: TargetPlatform.android);
-    final baseText = (isDark ? typo.white : typo.black).apply(fontFamily: 'Inter');
+    final baseText = (isDark ? typo.white : typo.black).apply(
+      fontFamily: 'Inter',
+    );
     TextStyle serif(double size, FontWeight weight) => TextStyle(
       fontFamily: 'Newsreader',
       fontSize: size,
@@ -76,6 +78,21 @@ abstract final class AppTheme {
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         shape: StadiumBorder(),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: isDark
+            ? const Color(0xFFF2F2F7)
+            : const Color(0xFF1C1C1E),
+        contentTextStyle: TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+          color: isDark ? Colors.black : Colors.white,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
+        elevation: 0,
+        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 104),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
