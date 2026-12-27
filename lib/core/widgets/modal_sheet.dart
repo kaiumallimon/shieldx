@@ -53,8 +53,15 @@ class _ModalSheet extends StatelessWidget {
               width: 40,
               height: 5,
               decoration: BoxDecoration(
-                color: (isDark ? Colors.white : Colors.black).withValues(
-                  alpha: 0.35,
+                gradient: LinearGradient(
+                  colors: [
+                    (isDark ? Colors.white : Colors.black).withValues(alpha: 0),
+                    (isDark ? Colors.white : Colors.black).withValues(
+                      alpha: 0.35,
+                    ),
+                    (isDark ? Colors.white : Colors.black).withValues(alpha: 0),
+                  ],
+                  stops: const [0, 0.5, 1],
                 ),
                 borderRadius: BorderRadius.circular(999),
               ),
