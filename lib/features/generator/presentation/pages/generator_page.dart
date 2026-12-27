@@ -169,39 +169,41 @@ class _GeneratorPageState extends State<GeneratorPage> {
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 12, 18, 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 6,
+                        ),
                         child: Row(
                           children: [
                             const Text(
                               'Length',
                               style: TextStyle(fontSize: 15),
                             ),
-                            const Spacer(),
+                            const SizedBox(width: 8),
                             Text(
                               '${_length.round()}',
                               style: TextStyle(
                                 fontFamily: 'JetBrainsMono',
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 12,
                                 color: theme.colorScheme.onSurface.withValues(
-                                  alpha: 0.55,
+                                  alpha: 0.45,
                                 ),
                               ),
                             ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: CupertinoSlider(
+                                value: _length,
+                                min: 8,
+                                max: 64,
+                                divisions: 56,
+                                onChanged: (value) {
+                                  setState(() => _length = value);
+                                  _regenerate();
+                                },
+                              ),
+                            ),
                           ],
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                        child: CupertinoSlider(
-                          value: _length,
-                          min: 8,
-                          max: 64,
-                          divisions: 56,
-                          onChanged: (value) {
-                            setState(() => _length = value);
-                            _regenerate();
-                          },
                         ),
                       ),
                       const Divider(height: 1, indent: 18),
