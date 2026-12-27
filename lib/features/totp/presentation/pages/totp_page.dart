@@ -24,7 +24,7 @@ class TotpPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const AppTopBar(title: '2FA'),
+      appBar: const AppTopBar(title: 'Two-factor authentication'),
       body: BlocBuilder<VaultBloc, VaultState>(
         builder: (context, state) {
           final entries = state is VaultUnlocked
