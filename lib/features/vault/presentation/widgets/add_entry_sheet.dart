@@ -107,8 +107,15 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
           const SizedBox(height: 12),
           TextField(
             controller: _notes,
-            maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Notes'),
+            minLines: 5,
+            maxLines: 8,
+            keyboardType: TextInputType.multiline,
+            textInputAction: TextInputAction.newline,
+            decoration: const InputDecoration(
+              labelText: 'Notes',
+              hintText: 'Write notes here...',
+              alignLabelWithHint: true,
+            ),
           ),
           const SizedBox(height: 20),
           FilledButton(onPressed: _save, child: const Text('Save entry')),
