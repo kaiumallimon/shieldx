@@ -3,6 +3,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
+import 'package:shieldx/core/widgets/filter_pill.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/generator/presentation/widgets/password_strength.dart';
@@ -183,16 +184,16 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              ChoiceChip(
-                label: const Text('None'),
+              FilterPill(
+                label: 'None',
                 selected: _category.isEmpty,
-                onSelected: (_) => setState(() => _category = ''),
+                onTap: () => setState(() => _category = ''),
               ),
               for (final category in vaultCategories)
-                ChoiceChip(
-                  label: Text(category),
+                FilterPill(
+                  label: category,
                   selected: _category == category,
-                  onSelected: (_) => setState(() => _category = category),
+                  onTap: () => setState(() => _category = category),
                 ),
             ],
           ),

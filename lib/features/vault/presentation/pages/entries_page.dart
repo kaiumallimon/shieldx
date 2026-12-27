@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shieldx/core/router/app_router.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
+import 'package:shieldx/core/widgets/filter_pill.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
@@ -123,32 +124,28 @@ class _EntriesPageState extends State<EntriesPage> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: [
-                          ChoiceChip(
-                            label: const Text('All'),
+                          FilterPill(
+                            label: 'All',
                             selected: _filter.isEmpty,
-                            onSelected: (_) => setState(() => _filter = ''),
+                            onTap: () => setState(() => _filter = ''),
                           ),
                           const SizedBox(width: 8),
-                          ChoiceChip(
-                            avatar: Icon(
+                          FilterPill(
+                            icon: const Icon(
                               FluentIcons.star_24_filled,
                               size: 14,
-                              color: _filter == 'favourites'
-                                  ? Theme.of(context).colorScheme.onPrimary
-                                  : const Color(0xFFFF9F0A),
+                              color: Color(0xFFFF9F0A),
                             ),
-                            label: const Text('Favourites'),
+                            label: 'Favourites',
                             selected: _filter == 'favourites',
-                            onSelected: (_) =>
-                                setState(() => _filter = 'favourites'),
+                            onTap: () => setState(() => _filter = 'favourites'),
                           ),
                           for (final category in usedCategories) ...[
                             const SizedBox(width: 8),
-                            ChoiceChip(
-                              label: Text(category),
+                            FilterPill(
+                              label: category,
                               selected: _filter == category,
-                              onSelected: (_) =>
-                                  setState(() => _filter = category),
+                              onTap: () => setState(() => _filter = category),
                             ),
                           ],
                         ],
