@@ -24,6 +24,7 @@ class _GlassModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(12, 0, 12, 12 + bottomInset),
@@ -33,7 +34,8 @@ class _GlassModal extends StatelessWidget {
           filter: ImageFilter.blur(sigmaX: 28, sigmaY: 28),
           child: Container(
             decoration: BoxDecoration(
-              color: const Color(0xFF1A1A1E).withValues(alpha: 0.72),
+              color: (isDark ? const Color(0xFF1A1A1E) : Colors.white)
+                  .withValues(alpha: isDark ? 0.72 : 0.78),
               borderRadius: BorderRadius.circular(32),
               border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
               boxShadow: [
@@ -52,7 +54,9 @@ class _GlassModal extends StatelessWidget {
                   width: 40,
                   height: 5,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.35),
+                    color: (isDark ? Colors.white : Colors.black).withValues(
+                      alpha: 0.35,
+                    ),
                     borderRadius: BorderRadius.circular(999),
                   ),
                 ),

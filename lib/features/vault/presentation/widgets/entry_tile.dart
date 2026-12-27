@@ -11,15 +11,15 @@ class EntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: AppTheme.surface,
+      color: Theme.of(context).colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppTheme.border),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: ListTile(
-        leading: const CircleAvatar(
-          backgroundColor: Color(0xFF1C2A20),
-          child: Icon(Icons.key_outlined, color: AppTheme.seed),
+        leading: CircleAvatar(
+          backgroundColor: AppTheme.seed.withValues(alpha: 0.14),
+          child: const Icon(Icons.key_outlined, color: AppTheme.seed),
         ),
         title: Text(entry.title),
         subtitle: entry.username.isEmpty ? null : Text(entry.username),

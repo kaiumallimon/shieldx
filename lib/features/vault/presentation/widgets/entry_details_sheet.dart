@@ -55,7 +55,8 @@ class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.close),
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.white.withValues(alpha: 0.08),
+                  backgroundColor: Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: 0.08),
                 ),
               ),
             ],

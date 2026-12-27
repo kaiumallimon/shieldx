@@ -21,7 +21,9 @@ class ShieldXApp extends StatelessWidget {
         child: MaterialApp(
           title: 'ShieldX',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.dark,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: ThemeMode.system,
           home: const VaultGatePage(),
         ),
       ),
