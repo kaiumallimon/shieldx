@@ -79,6 +79,11 @@ class _EntriesPageState extends State<EntriesPage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 90, 16, 120),
                 children: [
+                  VaultHero(
+                    entryCount: allEntries.length,
+                    onAddEntry: () => showAddEntrySheet(context),
+                  ),
+                  const SizedBox(height: 20),
                   TextField(
                     onChanged: (value) => setState(() => _query = value),
                     style: const TextStyle(fontSize: 14),
