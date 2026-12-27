@@ -1,0 +1,55 @@
+import 'package:go_router/go_router.dart';
+import 'package:shieldx/features/generator/presentation/pages/generator_page.dart';
+import 'package:shieldx/features/settings/presentation/pages/settings_page.dart';
+import 'package:shieldx/features/shell/presentation/pages/app_shell_page.dart';
+import 'package:shieldx/features/vault/presentation/pages/entries_page.dart';
+import 'package:shieldx/features/vault/presentation/pages/vault_gate_page.dart';
+
+abstract final class AppRoutes {
+  static const gate = '/';
+  static const vault = '/vault';
+  static const generator = '/generator';
+  static const settings = '/settings';
+}
+
+GoRouter createAppRouter() {
+  return GoRouter(
+    initialLocation: AppRoutes.gate,
+    routes: [
+      GoRoute(
+        path: AppRoutes.gate,
+        builder: (context, state) => const VaultGatePage(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AppShellPage(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.vault,
+                builder: (context, state) => const EntriesPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.generator,
+                builder: (context, state) => const GeneratorPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.settings,
+                builder: (context, state) => const SettingsPage(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+}

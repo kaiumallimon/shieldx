@@ -1,3 +1,5 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -138,7 +140,7 @@ class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
                   IconButton(
                     tooltip: 'Edit entry',
                     onPressed: () => showEditEntrySheet(context, entry),
-                    icon: const Icon(Icons.edit_outlined),
+                    icon: const Icon(FluentIcons.edit_24_regular),
                     style: IconButton.styleFrom(
                       backgroundColor: Theme.of(context).colorScheme.onSurface
                           .withValues(alpha: 0.08),
@@ -148,7 +150,7 @@ class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
                   IconButton(
                     tooltip: 'Close',
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(FluentIcons.dismiss_24_regular),
                     style: IconButton.styleFrom(
                       backgroundColor: Theme.of(context).colorScheme.onSurface
                           .withValues(alpha: 0.08),
@@ -173,15 +175,15 @@ class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
                   IconButton(
                     tooltip: 'Copy password',
                     onPressed: () => _copyPassword(entry.password),
-                    icon: const Icon(Icons.copy_outlined),
+                    icon: const Icon(FluentIcons.copy_24_regular),
                   ),
                   IconButton(
                     tooltip: _visible ? 'Hide password' : 'Show password',
                     onPressed: () => setState(() => _visible = !_visible),
                     icon: Icon(
                       _visible
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+                          ? FluentIcons.eye_off_24_regular
+                          : FluentIcons.eye_24_regular,
                     ),
                   ),
                 ],
@@ -197,7 +199,7 @@ class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
               const SizedBox(height: 24),
               OutlinedButton.icon(
                 onPressed: () => _confirmDelete(entry),
-                icon: const Icon(Icons.delete_outline),
+                icon: const Icon(FluentIcons.delete_24_regular),
                 label: const Text('Delete entry'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.red.shade600,

@@ -1,8 +1,10 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shieldx/core/router/app_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
-import 'package:shieldx/features/vault/presentation/pages/entries_page.dart';
 
 class VaultGatePage extends StatelessWidget {
   const VaultGatePage({super.key});
@@ -12,16 +14,7 @@ class VaultGatePage extends StatelessWidget {
     return BlocConsumer<VaultBloc, VaultState>(
       listenWhen: (previous, current) =>
           previous is! VaultUnlocked && current is VaultUnlocked,
-      listener: (context, state) {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => BlocProvider.value(
-              value: context.read<VaultBloc>(),
-              child: const EntriesPage(),
-            ),
-          ),
-        );
-      },
+      listener: (context, state) => context.go(AppRoutes.vault),
       builder: (context, state) {
         return switch (state) {
           VaultLoading() => const Scaffold(
@@ -94,7 +87,7 @@ class _LockedViewState extends State<_LockedView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const Icon(
-                  Icons.shield_outlined,
+                  FluentIcons.shield_24_regular,
                   size: 56,
                   color: Color(0xFF22C55E),
                 ),
@@ -115,7 +108,7 @@ class _LockedViewState extends State<_LockedView> {
                 AppTextField(
                   controller: _passwordController,
                   label: 'Master password',
-                  prefixIcon: Icons.lock_outline,
+                  prefixIcon: FluentIcons.lock_closed_24_regular,
                   obscureText: true,
                   showVisibilityToggle: true,
                   autofocus: true,
@@ -131,7 +124,7 @@ class _LockedViewState extends State<_LockedView> {
                   AppTextField(
                     controller: _confirmController,
                     label: 'Confirm master password',
-                    prefixIcon: Icons.lock_outline,
+                    prefixIcon: FluentIcons.lock_closed_24_regular,
                     obscureText: true,
                     showVisibilityToggle: true,
                     textInputAction: TextInputAction.done,

@@ -1,4 +1,7 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:shieldx/core/router/app_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
@@ -26,7 +29,7 @@ class _EntriesPageState extends State<EntriesPage> {
                   previous.selectedEntry?.id != current.selectedEntry!.id)),
       listener: (context, state) {
         if (state is VaultLocked) {
-          Navigator.of(context).pop();
+          context.go(AppRoutes.gate);
           return;
         }
         if (state is VaultUnlocked && state.selectedEntry != null) {
@@ -56,14 +59,17 @@ class _EntriesPageState extends State<EntriesPage> {
                 tooltip: 'Lock vault',
                 onPressed: () =>
                     context.read<VaultBloc>().add(const VaultLockRequested()),
-                icon: const Icon(Icons.lock_outline),
+                icon: const Icon(FluentIcons.lock_closed_24_regular),
               ),
             ],
           ),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => showAddEntrySheet(context),
-            icon: const Icon(Icons.add),
-            label: const Text('Add entry'),
+          floatingActionButton: Padding(
+            padding: const EdgeInsets.only(bottom: 84),
+            child: FloatingActionButton.extended(
+              onPressed: () => showAddEntrySheet(context),
+              icon: const Icon(FluentIcons.add_24_regular),
+              label: const Text('Add entry'),
+            ),
           ),
           body: Column(
             children: [
@@ -74,7 +80,10 @@ class _EntriesPageState extends State<EntriesPage> {
                   style: const TextStyle(fontSize: 14),
                   decoration: InputDecoration(
                     hintText: 'Search entries',
-                    prefixIcon: const Icon(Icons.search, size: 20),
+                    prefixIcon: const Icon(
+                      FluentIcons.search_24_regular,
+                      size: 20,
+                    ),
                     filled: true,
                     fillColor: const Color(0xFF767680)
                         .withValues(alpha: isDark ? 0.24 : 0.12),
@@ -108,7 +117,7 @@ class _EntriesPageState extends State<EntriesPage> {
                         ),
                       )
                     : ListView.separated(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
                         itemCount: entries.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 10),
                         itemBuilder: (context, index) => EntryTile(

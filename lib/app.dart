@@ -5,10 +5,23 @@ import 'package:shieldx/features/vault/data/datasources/vault_local_data_source.
 import 'package:shieldx/features/vault/data/repositories/vault_repository_impl.dart';
 import 'package:shieldx/features/vault/domain/repositories/vault_repository.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
-import 'package:shieldx/features/vault/presentation/pages/vault_gate_page.dart';
+import 'package:shieldx/core/router/app_router.dart';
 
-class ShieldXApp extends StatelessWidget {
+class ShieldXApp extends StatefulWidget {
   const ShieldXApp({super.key});
+
+  @override
+  State<ShieldXApp> createState() => _ShieldXAppState();
+}
+
+class _ShieldXAppState extends State<ShieldXApp> {
+  final _router = createAppRouter();
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,13 +31,13 @@ class ShieldXApp extends StatelessWidget {
         create: (context) =>
             VaultBloc(context.read<VaultRepository>())
               ..add(const VaultStarted()),
-        child: MaterialApp(
+        child: MaterialApp.router(
+          routerConfig: _router,
           title: 'ShieldX',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: ThemeMode.light,
-          home: const VaultGatePage(),
         ),
       ),
     );

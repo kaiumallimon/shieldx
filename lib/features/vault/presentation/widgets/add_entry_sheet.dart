@@ -1,3 +1,4 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
@@ -93,7 +94,7 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
               IconButton(
                 tooltip: 'Cancel',
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close),
+                icon: const Icon(FluentIcons.dismiss_24_regular),
                 style: IconButton.styleFrom(
                   backgroundColor: Theme.of(context).colorScheme.onSurface
                       .withValues(alpha: 0.08),

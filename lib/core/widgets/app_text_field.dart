@@ -1,3 +1,4 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// iOS 26 inspired text field: soft system fill, generous corner radius,
@@ -126,8 +127,8 @@ class _AppTextFieldState extends State<AppTextField> {
                     onPressed: () => setState(() => _obscured = !_obscured),
                     icon: Icon(
                       _obscured
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
+                          ? FluentIcons.eye_24_regular
+                          : FluentIcons.eye_off_24_regular,
                       size: 20,
                       color: theme.colorScheme.onSurface.withValues(
                         alpha: 0.45,
