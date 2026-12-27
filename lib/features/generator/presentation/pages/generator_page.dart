@@ -132,6 +132,8 @@ class _GeneratorPageState extends State<GeneratorPage> {
                                 .withValues(alpha: 0.12),
                             foregroundColor: theme.colorScheme.primary,
                             overlayColor: Colors.transparent,
+                            splashFactory: NoSplash.splashFactory,
+                            shadowColor: Colors.transparent,
                           ),
                           icon: const Icon(
                             FluentIcons.arrow_clockwise_24_regular,
