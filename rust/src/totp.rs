@@ -181,7 +181,7 @@ mod tests {
 
     #[test]
     fn base32_round_trip_and_validation() {
-        assert_eq!(base32_decode(SECRET).unwrap(), b"12345678901234567890");
+        assert_eq!(base32_decode(RFC6238_PUBLIC_TEST_VECTOR).unwrap(), b"12345678901234567890");
         assert!(validate_secret("not!base32").is_err());
         assert_eq!(validate_secret("  ").unwrap(), "");
         assert_eq!(
