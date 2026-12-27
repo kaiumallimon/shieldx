@@ -4,10 +4,18 @@ import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 
 /// One row inside the iOS-style grouped entry card.
 class EntryTile extends StatelessWidget {
-  const EntryTile({super.key, required this.entry, required this.onTap});
+  const EntryTile({
+    super.key,
+    required this.entry,
+    required this.onTap,
+    this.isFirst = false,
+    this.isLast = false,
+  });
 
   final VaultEntrySummary entry;
   final VoidCallback onTap;
+  final bool isFirst;
+  final bool isLast;
 
   static const _tints = [
     Color(0xFF22C55E),
@@ -26,67 +34,74 @@ class EntryTile extends StatelessWidget {
     final initial = title.isEmpty ? '?' : title.characters.first.toUpperCase();
     final tint = _tints[title.hashCode.abs() % _tints.length];
 
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: tint.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Center(
-                child: Text(
-                  initial,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: tint,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.vertical(
+          top: isFirst ? const Radius.circular(26) : Radius.zero,
+          bottom: isLast ? const Radius.circular(26) : Radius.zero,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: tint.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Center(
+                  child: Text(
+                    initial,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: tint,
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    entry.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  if (entry.username.isNotEmpty) ...[
-                    const SizedBox(height: 1),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      entry.username,
+                      entry.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.55,
-                        ),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
+                    if (entry.username.isNotEmpty) ...[
+                      const SizedBox(height: 1),
+                      Text(
+                        entry.username,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: 0.55,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            Icon(
-              FluentIcons.chevron_right_24_regular,
-              size: 16,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
-            ),
-          ],
+              Icon(
+                FluentIcons.chevron_right_24_regular,
+                size: 16,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
+              ),
+            ],
+          ),
         ),
       ),
     );

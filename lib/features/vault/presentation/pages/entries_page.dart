@@ -140,6 +140,8 @@ class _EntriesPageState extends State<EntriesPage> {
                                 ),
                               EntryTile(
                                 entry: entries[i],
+                                isFirst: i == 0,
+                                isLast: i == entries.length - 1,
                                 onTap: () => context.read<VaultBloc>().add(
                                   VaultEntryOpened(entries[i].id),
                                 ),
