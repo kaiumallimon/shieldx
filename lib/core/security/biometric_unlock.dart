@@ -71,7 +71,7 @@ abstract final class BiometricUnlock {
         biometricOnly: true,
         // Survive the app briefly going to background (auto-lock,
         // notification shade) instead of cancelling the prompt.
-        stickyAuth: true,
+        persistAcrossBackgrounding: true,
       );
     } on LocalAuthException catch (e) {
       lastError = switch (e.code) {
