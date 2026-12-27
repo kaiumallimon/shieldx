@@ -9,8 +9,15 @@ import 'package:shieldx/features/vault/domain/repositories/vault_repository.dart
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
 
-class TotpPage extends StatelessWidget {
+class TotpPage extends StatefulWidget {
   const TotpPage({super.key});
+
+  @override
+  State<TotpPage> createState() => _TotpPageState();
+}
+
+class _TotpPageState extends State<TotpPage> {
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +27,16 @@ class TotpPage extends StatelessWidget {
         final entries = state is VaultUnlocked
             ? state.entries.where((entry) => entry.hasTotp).toList()
             : const <VaultEntrySummary>[];
+        final query = _query.trim().toLowerCase();
+        final filtered = query.isEmpty
+            ? entries
+            : entries
+                  .where(
+                    (entry) =>
+                        entry.title.toLowerCase().contains(query) ||
+                        entry.username.toLowerCase().contains(query),
+                  )
+                  .toList();
 
         return Scaffold(
           extendBodyBehindAppBar: true,
@@ -47,43 +64,75 @@ class TotpPage extends StatelessWidget {
                   if (entries.isEmpty)
                     _emptyState(context)
                   else ...[
-                    Text(
-                      'ONE-TIME CODES',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.6,
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.45,
+                    TextField(
+                      onChanged: (value) => setState(() => _query = value),
+                      style: const TextStyle(fontSize: 14),
+                      decoration: InputDecoration(
+                        hintText: 'Search codes',
+                        prefixIcon: const Icon(
+                          FluentIcons.search_24_regular,
+                          size: 20,
+                        ),
+                        filled: true,
+                        fillColor: const Color(0xFF767680).withValues(
+                          alpha: theme.brightness == Brightness.dark
+                              ? 0.24
+                              : 0.12,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(999),
+                          borderSide: BorderSide.none,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(999),
+                          borderSide: BorderSide.none,
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(999),
+                          borderSide: BorderSide.none,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(26),
-                        child: Column(
-                          children: [
-                            for (var i = 0; i < entries.length; i++) ...[
-                              if (i > 0)
-                                Divider(
-                                  height: 1,
-                                  thickness: 1,
-                                  indent: 18,
-                                  color: theme.colorScheme.onSurface.withValues(
-                                    alpha: 0.08,
+                    const SizedBox(height: 16),
+                    if (filtered.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 40),
+                        child: Text(
+                          'No codes match your search.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.55,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      Container(
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surface,
+                          borderRadius: BorderRadius.circular(26),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(26),
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < filtered.length; i++) ...[
+                                if (i > 0)
+                                  Divider(
+                                    height: 1,
+                                    thickness: 1,
+                                    indent: 18,
+                                    color: theme.colorScheme.onSurface
+                                        .withValues(alpha: 0.08),
                                   ),
-                                ),
-                              _dismissibleRow(context, entries[i]),
+                                _dismissibleRow(context, filtered[i]),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ],
               ),
