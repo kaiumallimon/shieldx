@@ -195,6 +195,22 @@ class SyncService {
     await _storage.delete(key: _refreshKey);
   }
 
+  /// Clears the session and all remembered sync state. Used after a
+  /// vault import, where the remembered version/hash belong to the
+  /// replaced vault and must not drive the next sync.
+  Future<void> forgetSyncState() async {
+    _accessToken = null;
+    for (final key in [
+      _emailKey,
+      _refreshKey,
+      _versionKey,
+      _lastSyncKey,
+      _blobHashKey,
+    ]) {
+      await _storage.delete(key: key);
+    }
+  }
+
   /// Fire-and-forget sync after entry changes. Never prompts and never
   /// throws; returns null when signed out or sync failed (e.g. offline).
   Future<SyncOutcome?> autoSync() async {

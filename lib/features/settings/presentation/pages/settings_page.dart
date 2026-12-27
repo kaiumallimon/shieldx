@@ -282,14 +282,32 @@ class SettingsPage extends StatelessWidget {
 
   Future<void> _export(BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    final source = File(await _vaultPath());
-    final destination = await FilePicker.saveFile(
-      dialogTitle: 'Export encrypted vault',
-      fileName: 'shieldx.vault.json',
-      bytes: await source.readAsBytes(),
-    );
-    if (destination == null) return;
-    showAppSnackBar(null, 'Encrypted vault exported.', messenger: messenger);
+    try {
+      final source = File(await _vaultPath());
+      final now = DateTime.now();
+      final stamp =
+          '${now.year}-${now.month.toString().padLeft(2, '0')}-'
+          '${now.day.toString().padLeft(2, '0')}';
+      final destination = await FilePicker.saveFile(
+        dialogTitle: 'Export encrypted vault',
+        fileName: 'shieldx-vault-$stamp.json',
+        bytes: await source.readAsBytes(),
+      );
+      if (destination == null) return;
+      showAppSnackBar(
+        null,
+        'Encrypted vault exported.',
+        messenger: messenger,
+        type: AppSnackBarType.success,
+      );
+    } catch (_) {
+      showAppSnackBar(
+        null,
+        'Export failed. Try again.',
+        messenger: messenger,
+        type: AppSnackBarType.error,
+      );
+    }
   }
 
   Future<void> _import(BuildContext context) async {
@@ -308,6 +326,7 @@ class SettingsPage extends StatelessWidget {
         null,
         'That file is not a valid ShieldX vault.',
         messenger: messenger,
+        type: AppSnackBarType.error,
       );
       return;
     }
@@ -323,18 +342,32 @@ class SettingsPage extends StatelessWidget {
       ),
     );
     if (confirmed != true) return;
-    final destination = File(await _vaultPath());
-    final temp = File('${destination.path}.importing');
-    await File(path).copy(temp.path);
-    await temp.rename(destination.path);
-    // The stored biometric password belongs to the old vault.
+    try {
+      final destination = File(await _vaultPath());
+      final temp = File('${destination.path}.importing');
+      await File(path).copy(temp.path);
+      await temp.rename(destination.path);
+    } catch (_) {
+      showAppSnackBar(
+        null,
+        'Import failed. Your current vault is unchanged.',
+        messenger: messenger,
+        type: AppSnackBarType.error,
+      );
+      return;
+    }
+    // The stored biometric password belongs to the old vault, and the
+    // remembered sync version/hash would let the next sync pull the
+    // server copy over the imported vault. Clear both.
     await BiometricUnlock.disable();
+    await SyncService.instance.forgetSyncState();
     bloc.add(const VaultLockRequested());
     router.go(AppRoutes.gate);
     showAppSnackBar(
       null,
       'Vault imported. Unlock to continue.',
       messenger: messenger,
+      type: AppSnackBarType.success,
     );
   }
 }
