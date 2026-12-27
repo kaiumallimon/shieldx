@@ -24,7 +24,7 @@ class TotpPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const AppTopBar(title: 'Authenticator'),
+      appBar: const AppTopBar(title: 'Codes'),
       body: BlocBuilder<VaultBloc, VaultState>(
         builder: (context, state) {
           final entries = state is VaultUnlocked
@@ -71,9 +71,8 @@ class TotpPage extends StatelessWidget {
                                   height: 1,
                                   thickness: 1,
                                   indent: 64,
-                                  color: theme.colorScheme.onSurface.withValues(
-                                    alpha: 0.08,
-                                  ),
+                                  color: theme.colorScheme.onSurface
+                                      .withValues(alpha: 0.08),
                                 ),
                               _row(context, entries[i]),
                             ],

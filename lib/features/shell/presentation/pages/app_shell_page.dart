@@ -30,7 +30,7 @@ class _AppShellPageState extends State<AppShellPage> {
     (
       icon: FluentIcons.shield_keyhole_24_regular,
       selectedIcon: FluentIcons.shield_keyhole_24_filled,
-      label: 'Authenticator',
+      label: 'Codes',
     ),
     (
       icon: FluentIcons.settings_24_regular,
