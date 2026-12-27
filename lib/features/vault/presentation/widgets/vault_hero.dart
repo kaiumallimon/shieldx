@@ -79,7 +79,7 @@ class VaultHero extends StatelessWidget {
                     onPressed: onAddEntry,
                     style: FilledButton.styleFrom(
                       backgroundColor: green,
-                      foregroundColor: const Colors.white,
+                      foregroundColor: Colors.white,
                     ),
                     icon: const Icon(FluentIcons.add_24_regular, size: 18),
                     label: const Text('Add entry'),

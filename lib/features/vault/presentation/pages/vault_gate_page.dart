@@ -89,7 +89,7 @@ class _LockedViewState extends State<_LockedView> {
                 const Icon(
                   FluentIcons.shield_24_regular,
                   size: 56,
-                  color: Color(0xFF22C55E),
+                  color: Color(0xFF007AFF),
                 ),
                 const SizedBox(height: 16),
                 Text(
