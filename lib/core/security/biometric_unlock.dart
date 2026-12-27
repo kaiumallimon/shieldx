@@ -52,12 +52,40 @@ abstract final class BiometricUnlock {
     }
   }
 
-  static Future<bool> _authenticate(String reason) async {
+  static Future<bool>? _inFlight;
+  static String? lastError;
+
+  static Future<bool> _authenticate(String reason) {
+    // The gate auto-prompts on open; a tap during that prompt must join
+    // it, not start a second one (Android rejects that silently).
+    return _inFlight ??= _runAuthenticate(reason).whenComplete(() {
+      _inFlight = null;
+    });
+  }
+
+  static Future<bool> _runAuthenticate(String reason) async {
     try {
+      lastError = null;
       return await _auth.authenticate(
         localizedReason: reason,
         biometricOnly: true,
+        // Survive the app briefly going to background (auto-lock,
+        // notification shade) instead of cancelling the prompt.
+        stickyAuth: true,
       );
+    } on LocalAuthException catch (e) {
+      lastError = switch (e.code) {
+        LocalAuthExceptionCode.temporaryLockout =>
+          'Too many attempts. Wait a moment, then try again.',
+        LocalAuthExceptionCode.biometricLockout =>
+          'Fingerprint is locked. Unlock with your master password.',
+        LocalAuthExceptionCode.noBiometricsEnrolled =>
+          'No fingerprint is enrolled on this device.',
+        LocalAuthExceptionCode.biometricHardwareTemporarilyUnavailable =>
+          'Fingerprint sensor is busy. Try again.',
+        _ => null,
+      };
+      return false;
     } catch (_) {
       return false;
     }

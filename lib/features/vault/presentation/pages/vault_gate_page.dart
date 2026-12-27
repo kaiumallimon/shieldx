@@ -100,7 +100,14 @@ class _LockedViewState extends State<_LockedView> {
   Future<void> _biometricUnlock() async {
     FocusScope.of(context).unfocus();
     final password = await BiometricUnlock.unlockPassword();
-    if (password == null || !mounted) return;
+    if (password == null) {
+      final error = BiometricUnlock.lastError;
+      if (error != null && mounted) {
+        showAppSnackBar(context, error, type: AppSnackBarType.error);
+      }
+      return;
+    }
+    if (!mounted) return;
     FocusScope.of(context).unfocus();
     context.read<VaultBloc>().add(VaultUnlockSubmitted(password));
   }
