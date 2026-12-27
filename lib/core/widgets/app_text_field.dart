@@ -99,7 +99,7 @@ class _AppTextFieldState extends State<AppTextField> {
           onSubmitted: widget.onSubmitted,
           minLines: widget.minLines,
           maxLines: widget.maxLines,
-          style: const TextStyle(fontSize: 16),
+          style: const TextStyle(fontSize: 14),
           cursorColor: theme.colorScheme.onSurface,
           decoration: InputDecoration(
             hintText: widget.hintText,
