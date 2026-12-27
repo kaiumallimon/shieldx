@@ -3,7 +3,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
-import 'package:shieldx/core/widgets/filter_pill.dart';
+import 'package:shieldx/core/widgets/sliding_pills.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/generator/presentation/widgets/password_strength.dart';
@@ -180,22 +180,21 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
             ),
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              FilterPill(
-                label: 'None',
-                selected: _category.isEmpty,
-                onTap: () => setState(() => _category = ''),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SlidingPills(
+              items: [
+                const SlidingPillItem(label: 'None'),
+                for (final category in vaultCategories)
+                  SlidingPillItem(label: category),
+              ],
+              selectedIndex: _category.isEmpty
+                  ? 0
+                  : 1 + vaultCategories.indexOf(_category),
+              onChanged: (index) => setState(
+                () => _category = index == 0 ? '' : vaultCategories[index - 1],
               ),
-              for (final category in vaultCategories)
-                FilterPill(
-                  label: category,
-                  selected: _category == category,
-                  onTap: () => setState(() => _category = category),
-                ),
-            ],
+            ),
           ),
           const SizedBox(height: 8),
           Row(

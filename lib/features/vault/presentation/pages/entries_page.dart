@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shieldx/core/router/app_router.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
-import 'package:shieldx/core/widgets/filter_pill.dart';
+import 'package:shieldx/core/widgets/sliding_pills.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
@@ -122,33 +122,32 @@ class _EntriesPageState extends State<EntriesPage> {
                     const SizedBox(height: 14),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          FilterPill(
-                            label: 'All',
-                            selected: _filter.isEmpty,
-                            onTap: () => setState(() => _filter = ''),
-                          ),
-                          const SizedBox(width: 8),
-                          FilterPill(
-                            icon: const Icon(
+                      child: SlidingPills(
+                        items: [
+                          const SlidingPillItem(label: 'All'),
+                          const SlidingPillItem(
+                            label: 'Favourites',
+                            icon: Icon(
                               FluentIcons.star_24_filled,
                               size: 14,
                               color: Color(0xFFFF9F0A),
                             ),
-                            label: 'Favourites',
-                            selected: _filter == 'favourites',
-                            onTap: () => setState(() => _filter = 'favourites'),
                           ),
-                          for (final category in usedCategories) ...[
-                            const SizedBox(width: 8),
-                            FilterPill(
-                              label: category,
-                              selected: _filter == category,
-                              onTap: () => setState(() => _filter = category),
-                            ),
-                          ],
+                          for (final category in usedCategories)
+                            SlidingPillItem(label: category),
                         ],
+                        selectedIndex: switch (_filter) {
+                          '' => 0,
+                          'favourites' => 1,
+                          _ => 2 + usedCategories.indexOf(_filter),
+                        },
+                        onChanged: (index) => setState(
+                          () => _filter = switch (index) {
+                            0 => '',
+                            1 => 'favourites',
+                            _ => usedCategories[index - 2],
+                          },
+                        ),
                       ),
                     ),
                   ],

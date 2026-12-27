@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
-import 'package:shieldx/core/widgets/filter_pill.dart';
+import 'package:shieldx/core/widgets/sliding_pills.dart';
 import 'package:shieldx/features/generator/presentation/widgets/password_strength.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
@@ -494,21 +494,16 @@ class _GeneratorPageState extends State<GeneratorPage> {
           children: [
             const Text('Separator', style: TextStyle(fontSize: 15)),
             const SizedBox(height: 10),
-            Row(
-              children: [
+            SlidingPills(
+              items: [
                 for (final sep in ['-', '_', '.', ' '])
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: FilterPill(
-                      label: sep == ' ' ? 'space' : sep,
-                      selected: _separator == sep,
-                      onTap: () {
-                        setState(() => _separator = sep);
-                        _regenerate();
-                      },
-                    ),
-                  ),
+                  SlidingPillItem(label: sep == ' ' ? 'space' : sep),
               ],
+              selectedIndex: ['-', '_', '.', ' '].indexOf(_separator),
+              onChanged: (index) {
+                setState(() => _separator = ['-', '_', '.', ' '][index]);
+                _regenerate();
+              },
             ),
           ],
         ),
