@@ -403,72 +403,171 @@ class _ThemeSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     const modes = [
       (ThemeMode.light, 'Light'),
       (ThemeMode.dark, 'Dark'),
       (ThemeMode.system, 'System'),
     ];
-    final index = modes.indexWhere((m) => m.$1 == value);
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: AnimatedAlign(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment(-1 + index * 1.0, 0),
-              child: FractionallySizedBox(
-                widthFactor: 1 / 3,
-                heightFactor: 1,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.surface,
-                    borderRadius: BorderRadius.circular(999),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.08),
-                        blurRadius: 6,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+    return Row(
+      children: [
+        for (var i = 0; i < modes.length; i++) ...[
+          if (i > 0) const SizedBox(width: 12),
+          Expanded(
+            child: _ThemePreviewCard(
+              mode: modes[i].$1,
+              label: modes[i].$2,
+              selected: value == modes[i].$1,
+              onTap: () => onChanged(modes[i].$1),
             ),
           ),
-          Row(
-            children: [
-              for (final (mode, label) in modes)
-                Expanded(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => onChanged(mode),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 9),
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: value == mode
-                              ? FontWeight.w600
-                              : FontWeight.w500,
-                          color: theme.colorScheme.onSurface.withValues(
-                            alpha: value == mode ? 1 : 0.55,
-                          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ThemePreviewCard extends StatelessWidget {
+  const _ThemePreviewCard({
+    required this.mode,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final ThemeMode mode;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Column(
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutCubic,
+            height: 108,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: selected
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurface.withValues(alpha: 0.12),
+                width: selected ? 2 : 1,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Stack(
+                children: [
+                  Positioned.fill(child: _preview()),
+                  if (selected)
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: Container(
+                        width: 22,
+                        height: 22,
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          FluentIcons.checkmark_16_regular,
+                          size: 14,
+                          color: Colors.white,
                         ),
                       ),
                     ),
-                  ),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+              color: theme.colorScheme.onSurface.withValues(
+                alpha: selected ? 1 : 0.55,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _preview() {
+    switch (mode) {
+      case ThemeMode.light:
+        return const _MiniApp(dark: false);
+      case ThemeMode.dark:
+        return const _MiniApp(dark: true);
+      case ThemeMode.system:
+        return const Row(
+          children: [
+            Expanded(child: _MiniApp(dark: false)),
+            Expanded(child: _MiniApp(dark: true)),
+          ],
+        );
+    }
+  }
+}
+
+class _MiniApp extends StatelessWidget {
+  const _MiniApp({required this.dark});
+
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final background = dark ? Colors.black : const Color(0xFFF2F2F7);
+    final card = dark ? const Color(0xFF1C1C1E) : Colors.white;
+    final line = dark
+        ? Colors.white.withValues(alpha: 0.85)
+        : Colors.black.withValues(alpha: 0.8);
+    final faint = dark
+        ? Colors.white.withValues(alpha: 0.3)
+        : Colors.black.withValues(alpha: 0.25);
+    Widget bar(double width, Color color, double height) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(999),
+      ),
+    );
+    return Container(
+      color: background,
+      padding: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          bar(34, line, 7),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: card,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                bar(44, faint, 6),
+                const SizedBox(height: 6),
+                bar(30, faint, 6),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          bar(52, const Color(0xFF0A84FF), 14),
         ],
       ),
     );
