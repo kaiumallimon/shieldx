@@ -149,7 +149,10 @@ class VaultHero extends StatelessWidget {
                         ),
                         const _HeroDivider(),
                         const Expanded(
-                          child: _HeroStat(value: '256-bit', label: 'vault key'),
+                          child: _HeroStat(
+                            value: '256-bit',
+                            label: 'vault key',
+                          ),
                         ),
                       ],
                     ),

@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -2109450078;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1091325741;
 
 // Section: executor
 
@@ -75,6 +75,8 @@ fn wire__crate__api__vault_api__add_entry_impl(
             let api_password = <String>::sse_decode(&mut deserializer);
             let api_url = <String>::sse_decode(&mut deserializer);
             let api_notes = <String>::sse_decode(&mut deserializer);
+            let api_category = <String>::sse_decode(&mut deserializer);
+            let api_favourite = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, String>((move || {
@@ -85,6 +87,8 @@ fn wire__crate__api__vault_api__add_entry_impl(
                         api_password,
                         api_url,
                         api_notes,
+                        api_category,
+                        api_favourite,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -559,6 +563,42 @@ fn wire__crate__api__vault_api__lock_vault_impl(
         },
     )
 }
+fn wire__crate__api__vault_api__set_favourite_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "set_favourite",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_path = <String>::sse_decode(&mut deserializer);
+            let api_id = <String>::sse_decode(&mut deserializer);
+            let api_favourite = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok =
+                        crate::api::vault_api::set_favourite(api_path, api_id, api_favourite)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__vault_api__unlock_vault_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -623,6 +663,8 @@ fn wire__crate__api__vault_api__update_entry_impl(
             let api_password = <String>::sse_decode(&mut deserializer);
             let api_url = <String>::sse_decode(&mut deserializer);
             let api_notes = <String>::sse_decode(&mut deserializer);
+            let api_category = <String>::sse_decode(&mut deserializer);
+            let api_favourite = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, String>((move || {
@@ -634,6 +676,8 @@ fn wire__crate__api__vault_api__update_entry_impl(
                         api_password,
                         api_url,
                         api_notes,
+                        api_category,
+                        api_favourite,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -701,6 +745,8 @@ impl SseDecode for crate::api::vault_api::EntryDetails {
         let mut var_password = <String>::sse_decode(deserializer);
         let mut var_url = <String>::sse_decode(deserializer);
         let mut var_notes = <String>::sse_decode(deserializer);
+        let mut var_category = <String>::sse_decode(deserializer);
+        let mut var_favourite = <bool>::sse_decode(deserializer);
         let mut var_createdAt = <i64>::sse_decode(deserializer);
         let mut var_updatedAt = <i64>::sse_decode(deserializer);
         return crate::api::vault_api::EntryDetails {
@@ -710,6 +756,8 @@ impl SseDecode for crate::api::vault_api::EntryDetails {
             password: var_password,
             url: var_url,
             notes: var_notes,
+            category: var_category,
+            favourite: var_favourite,
             created_at: var_createdAt,
             updated_at: var_updatedAt,
         };
@@ -723,12 +771,16 @@ impl SseDecode for crate::api::vault_api::EntrySummary {
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_username = <String>::sse_decode(deserializer);
         let mut var_url = <String>::sse_decode(deserializer);
+        let mut var_category = <String>::sse_decode(deserializer);
+        let mut var_favourite = <bool>::sse_decode(deserializer);
         let mut var_updatedAt = <i64>::sse_decode(deserializer);
         return crate::api::vault_api::EntrySummary {
             id: var_id,
             title: var_title,
             username: var_username,
             url: var_url,
+            category: var_category,
+            favourite: var_favourite,
             updated_at: var_updatedAt,
         };
     }
@@ -835,9 +887,10 @@ fn pde_ffi_dispatcher_primary_impl(
         12 => wire__crate__api__vault_api__is_unlocked_impl(port, ptr, rust_vec_len, data_len),
         13 => wire__crate__api__vault_api__list_entries_impl(port, ptr, rust_vec_len, data_len),
         14 => wire__crate__api__vault_api__lock_vault_impl(port, ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__vault_api__unlock_vault_impl(port, ptr, rust_vec_len, data_len),
-        16 => wire__crate__api__vault_api__update_entry_impl(port, ptr, rust_vec_len, data_len),
-        17 => wire__crate__api__vault_api__vault_exists_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__vault_api__set_favourite_impl(port, ptr, rust_vec_len, data_len),
+        16 => wire__crate__api__vault_api__unlock_vault_impl(port, ptr, rust_vec_len, data_len),
+        17 => wire__crate__api__vault_api__update_entry_impl(port, ptr, rust_vec_len, data_len),
+        18 => wire__crate__api__vault_api__vault_exists_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -867,6 +920,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::vault_api::EntryDetails {
             self.password.into_into_dart().into_dart(),
             self.url.into_into_dart().into_dart(),
             self.notes.into_into_dart().into_dart(),
+            self.category.into_into_dart().into_dart(),
+            self.favourite.into_into_dart().into_dart(),
             self.created_at.into_into_dart().into_dart(),
             self.updated_at.into_into_dart().into_dart(),
         ]
@@ -892,6 +947,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::vault_api::EntrySummary {
             self.title.into_into_dart().into_dart(),
             self.username.into_into_dart().into_dart(),
             self.url.into_into_dart().into_dart(),
+            self.category.into_into_dart().into_dart(),
+            self.favourite.into_into_dart().into_dart(),
             self.updated_at.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -932,6 +989,8 @@ impl SseEncode for crate::api::vault_api::EntryDetails {
         <String>::sse_encode(self.password, serializer);
         <String>::sse_encode(self.url, serializer);
         <String>::sse_encode(self.notes, serializer);
+        <String>::sse_encode(self.category, serializer);
+        <bool>::sse_encode(self.favourite, serializer);
         <i64>::sse_encode(self.created_at, serializer);
         <i64>::sse_encode(self.updated_at, serializer);
     }
@@ -944,6 +1003,8 @@ impl SseEncode for crate::api::vault_api::EntrySummary {
         <String>::sse_encode(self.title, serializer);
         <String>::sse_encode(self.username, serializer);
         <String>::sse_encode(self.url, serializer);
+        <String>::sse_encode(self.category, serializer);
+        <bool>::sse_encode(self.favourite, serializer);
         <i64>::sse_encode(self.updated_at, serializer);
     }
 }

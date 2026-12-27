@@ -53,6 +53,10 @@ pub(crate) struct VaultEntry {
     pub password: String,
     pub url: String,
     pub notes: String,
+    #[serde(default)]
+    pub category: String,
+    #[serde(default)]
+    pub favourite: bool,
     pub created_at: i64,
     pub updated_at: i64,
 }
@@ -352,7 +356,7 @@ mod tests {
                 username: "limon".to_string(),
                 password: "super-secret-password".to_string(),
                 url: "https://example.com".to_string(),
-                notes: String::new(),
+                notes: String::new(), category: String::new(), favourite: false,
                 created_at: 1,
                 updated_at: 1,
             }],

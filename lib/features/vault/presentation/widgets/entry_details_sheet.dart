@@ -143,6 +143,25 @@ class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
                     ),
                   ),
                   IconButton(
+                    tooltip: entry.favourite
+                        ? 'Remove from favourites'
+                        : 'Add to favourites',
+                    onPressed: () => widget.bloc.add(
+                      VaultFavouriteToggled(entry.id, !entry.favourite),
+                    ),
+                    icon: Icon(
+                      entry.favourite
+                          ? FluentIcons.star_24_filled
+                          : FluentIcons.star_24_regular,
+                      color: entry.favourite ? const Color(0xFFFF9F0A) : null,
+                    ),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: 0.08),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
                     tooltip: 'Edit entry',
                     onPressed: () => showEditEntrySheet(context, entry),
                     icon: const Icon(FluentIcons.edit_24_regular),
@@ -196,6 +215,10 @@ class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
               if (entry.url.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 _DetailRow(label: 'URL', value: entry.url),
+              ],
+              if (entry.category.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                _DetailRow(label: 'Category', value: entry.category),
               ],
               if (entry.notes.isNotEmpty) ...[
                 const SizedBox(height: 14),

@@ -36,4 +36,8 @@ class VaultRepositoryImpl implements VaultRepository {
 
   @override
   Future<void> deleteEntry(String id) => _dataSource.deleteEntry(id);
+
+  @override
+  Future<void> setFavourite(String id, bool favourite) =>
+      _dataSource.setFavourite(id, favourite);
 }

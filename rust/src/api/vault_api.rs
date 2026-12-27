@@ -15,6 +15,8 @@ pub struct EntrySummary {
     pub title: String,
     pub username: String,
     pub url: String,
+    pub category: String,
+    pub favourite: bool,
     pub updated_at: i64,
 }
 
@@ -26,6 +28,8 @@ pub struct EntryDetails {
     pub password: String,
     pub url: String,
     pub notes: String,
+    pub category: String,
+    pub favourite: bool,
     pub created_at: i64,
     pub updated_at: i64,
 }
@@ -37,6 +41,8 @@ impl From<&VaultEntry> for EntrySummary {
             title: entry.title.clone(),
             username: entry.username.clone(),
             url: entry.url.clone(),
+            category: entry.category.clone(),
+            favourite: entry.favourite,
             updated_at: entry.updated_at,
         }
     }
@@ -51,6 +57,8 @@ impl From<&VaultEntry> for EntryDetails {
             password: entry.password.clone(),
             url: entry.url.clone(),
             notes: entry.notes.clone(),
+            category: entry.category.clone(),
+            favourite: entry.favourite,
             created_at: entry.created_at,
             updated_at: entry.updated_at,
         }
@@ -126,6 +134,8 @@ pub fn add_entry(
     password: String,
     url: String,
     notes: String,
+    category: String,
+    favourite: bool,
 ) -> Result<EntryDetails, String> {
     if title.trim().is_empty() {
         return Err("Title is required".to_string());
@@ -139,6 +149,8 @@ pub fn add_entry(
         password,
         url,
         notes,
+        category: category.trim().to_string(),
+        favourite,
         created_at: now,
         updated_at: now,
     };
@@ -163,6 +175,8 @@ pub fn update_entry(
     password: String,
     url: String,
     notes: String,
+    category: String,
+    favourite: bool,
 ) -> Result<EntryDetails, String> {
     if title.trim().is_empty() {
         return Err("Title is required".to_string());
@@ -180,7 +194,29 @@ pub fn update_entry(
     entry.password = password;
     entry.url = url;
     entry.notes = notes;
+    entry.category = category.trim().to_string();
+    entry.favourite = favourite;
     entry.updated_at = now_seconds();
+    let details = EntryDetails::from(&*entry);
+    let vault_json = vault.save().map_err(|error| error.to_string())?;
+    write_vault_file(&path, &vault_json)?;
+    Ok(details)
+}
+
+pub fn set_favourite(
+    path: String,
+    id: String,
+    favourite: bool,
+) -> Result<EntryDetails, String> {
+    let mut session = lock_session()?;
+    let vault = session.as_mut().ok_or_else(locked_error)?;
+    let entry = vault
+        .data
+        .entries
+        .iter_mut()
+        .find(|entry| entry.id == id)
+        .ok_or_else(|| "Entry not found".to_string())?;
+    entry.favourite = favourite;
     let details = EntryDetails::from(&*entry);
     let vault_json = vault.save().map_err(|error| error.to_string())?;
     write_vault_file(&path, &vault_json)?;

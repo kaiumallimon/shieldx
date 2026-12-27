@@ -1,20 +1,33 @@
 import 'package:equatable/equatable.dart';
 
+const vaultCategories = [
+  'Personal',
+  'Work',
+  'Finance',
+  'Social',
+  'Shopping',
+  'Other',
+];
+
 class VaultEntrySummary extends Equatable {
   const VaultEntrySummary({
     required this.id,
     required this.title,
     required this.username,
     required this.url,
+    this.category = '',
+    this.favourite = false,
   });
 
   final String id;
   final String title;
   final String username;
   final String url;
+  final String category;
+  final bool favourite;
 
   @override
-  List<Object?> get props => [id, title, username, url];
+  List<Object?> get props => [id, title, username, url, category, favourite];
 }
 
 class VaultEntryDetails extends Equatable {
@@ -25,6 +38,8 @@ class VaultEntryDetails extends Equatable {
     required this.password,
     required this.url,
     required this.notes,
+    this.category = '',
+    this.favourite = false,
   });
 
   final String id;
@@ -33,9 +48,20 @@ class VaultEntryDetails extends Equatable {
   final String password;
   final String url;
   final String notes;
+  final String category;
+  final bool favourite;
 
   @override
-  List<Object?> get props => [id, title, username, password, url, notes];
+  List<Object?> get props => [
+    id,
+    title,
+    username,
+    password,
+    url,
+    notes,
+    category,
+    favourite,
+  ];
 }
 
 class NewVaultEntry extends Equatable {
@@ -45,6 +71,8 @@ class NewVaultEntry extends Equatable {
     required this.password,
     required this.url,
     required this.notes,
+    this.category = '',
+    this.favourite = false,
   });
 
   final String title;
@@ -52,7 +80,17 @@ class NewVaultEntry extends Equatable {
   final String password;
   final String url;
   final String notes;
+  final String category;
+  final bool favourite;
 
   @override
-  List<Object?> get props => [title, username, password, url, notes];
+  List<Object?> get props => [
+    title,
+    username,
+    password,
+    url,
+    notes,
+    category,
+    favourite,
+  ];
 }

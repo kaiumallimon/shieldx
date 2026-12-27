@@ -71,7 +71,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -2109450078;
+  int get rustContentHash => -1091325741;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -90,6 +90,8 @@ abstract class RustLibApi extends BaseApi {
     required String password,
     required String url,
     required String notes,
+    required String category,
+    required bool favourite,
   });
 
   Future<void> crateApiVaultApiChangeMasterPassword({
@@ -147,6 +149,12 @@ abstract class RustLibApi extends BaseApi {
 
   Future<void> crateApiVaultApiLockVault();
 
+  Future<EntryDetails> crateApiVaultApiSetFavourite({
+    required String path,
+    required String id,
+    required bool favourite,
+  });
+
   Future<void> crateApiVaultApiUnlockVault({
     required String path,
     required String masterPassword,
@@ -160,6 +168,8 @@ abstract class RustLibApi extends BaseApi {
     required String password,
     required String url,
     required String notes,
+    required String category,
+    required bool favourite,
   });
 
   Future<bool> crateApiVaultApiVaultExists({required String path});
@@ -181,6 +191,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String password,
     required String url,
     required String notes,
+    required String category,
+    required bool favourite,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -192,6 +204,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(password, serializer);
           sse_encode_String(url, serializer);
           sse_encode_String(notes, serializer);
+          sse_encode_String(category, serializer);
+          sse_encode_bool(favourite, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -204,7 +218,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_String,
         ),
         constMeta: kCrateApiVaultApiAddEntryConstMeta,
-        argValues: [path, title, username, password, url, notes],
+        argValues: [
+          path,
+          title,
+          username,
+          password,
+          url,
+          notes,
+          category,
+          favourite,
+        ],
         apiImpl: this,
       ),
     );
@@ -212,7 +235,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiVaultApiAddEntryConstMeta => const TaskConstMeta(
     debugName: "add_entry",
-    argNames: ["path", "title", "username", "password", "url", "notes"],
+    argNames: [
+      "path",
+      "title",
+      "username",
+      "password",
+      "url",
+      "notes",
+      "category",
+      "favourite",
+    ],
   );
 
   @override
@@ -648,6 +680,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "lock_vault", argNames: []);
 
   @override
+  Future<EntryDetails> crateApiVaultApiSetFavourite({
+    required String path,
+    required String id,
+    required bool favourite,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          sse_encode_String(id, serializer);
+          sse_encode_bool(favourite, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 15,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_entry_details,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiVaultApiSetFavouriteConstMeta,
+        argValues: [path, id, favourite],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiVaultApiSetFavouriteConstMeta =>
+      const TaskConstMeta(
+        debugName: "set_favourite",
+        argNames: ["path", "id", "favourite"],
+      );
+
+  @override
   Future<void> crateApiVaultApiUnlockVault({
     required String path,
     required String masterPassword,
@@ -661,7 +730,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 16,
             port: port_,
           );
         },
@@ -691,6 +760,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String password,
     required String url,
     required String notes,
+    required String category,
+    required bool favourite,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -703,10 +774,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(password, serializer);
           sse_encode_String(url, serializer);
           sse_encode_String(notes, serializer);
+          sse_encode_String(category, serializer);
+          sse_encode_bool(favourite, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 17,
             port: port_,
           );
         },
@@ -715,7 +788,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_String,
         ),
         constMeta: kCrateApiVaultApiUpdateEntryConstMeta,
-        argValues: [path, id, title, username, password, url, notes],
+        argValues: [
+          path,
+          id,
+          title,
+          username,
+          password,
+          url,
+          notes,
+          category,
+          favourite,
+        ],
         apiImpl: this,
       ),
     );
@@ -732,6 +815,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           "password",
           "url",
           "notes",
+          "category",
+          "favourite",
         ],
       );
 
@@ -745,7 +830,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 18,
             port: port_,
           );
         },
@@ -779,8 +864,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   EntryDetails dco_decode_entry_details(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return EntryDetails(
       id: dco_decode_String(arr[0]),
       title: dco_decode_String(arr[1]),
@@ -788,8 +873,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       password: dco_decode_String(arr[3]),
       url: dco_decode_String(arr[4]),
       notes: dco_decode_String(arr[5]),
-      createdAt: dco_decode_i_64(arr[6]),
-      updatedAt: dco_decode_i_64(arr[7]),
+      category: dco_decode_String(arr[6]),
+      favourite: dco_decode_bool(arr[7]),
+      createdAt: dco_decode_i_64(arr[8]),
+      updatedAt: dco_decode_i_64(arr[9]),
     );
   }
 
@@ -797,14 +884,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   EntrySummary dco_decode_entry_summary(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5)
-      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return EntrySummary(
       id: dco_decode_String(arr[0]),
       title: dco_decode_String(arr[1]),
       username: dco_decode_String(arr[2]),
       url: dco_decode_String(arr[3]),
-      updatedAt: dco_decode_i_64(arr[4]),
+      category: dco_decode_String(arr[4]),
+      favourite: dco_decode_bool(arr[5]),
+      updatedAt: dco_decode_i_64(arr[6]),
     );
   }
 
@@ -866,6 +955,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_password = sse_decode_String(deserializer);
     var var_url = sse_decode_String(deserializer);
     var var_notes = sse_decode_String(deserializer);
+    var var_category = sse_decode_String(deserializer);
+    var var_favourite = sse_decode_bool(deserializer);
     var var_createdAt = sse_decode_i_64(deserializer);
     var var_updatedAt = sse_decode_i_64(deserializer);
     return EntryDetails(
@@ -875,6 +966,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       password: var_password,
       url: var_url,
       notes: var_notes,
+      category: var_category,
+      favourite: var_favourite,
       createdAt: var_createdAt,
       updatedAt: var_updatedAt,
     );
@@ -887,12 +980,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_title = sse_decode_String(deserializer);
     var var_username = sse_decode_String(deserializer);
     var var_url = sse_decode_String(deserializer);
+    var var_category = sse_decode_String(deserializer);
+    var var_favourite = sse_decode_bool(deserializer);
     var var_updatedAt = sse_decode_i_64(deserializer);
     return EntrySummary(
       id: var_id,
       title: var_title,
       username: var_username,
       url: var_url,
+      category: var_category,
+      favourite: var_favourite,
       updatedAt: var_updatedAt,
     );
   }
@@ -968,6 +1065,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.password, serializer);
     sse_encode_String(self.url, serializer);
     sse_encode_String(self.notes, serializer);
+    sse_encode_String(self.category, serializer);
+    sse_encode_bool(self.favourite, serializer);
     sse_encode_i_64(self.createdAt, serializer);
     sse_encode_i_64(self.updatedAt, serializer);
   }
@@ -979,6 +1078,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.title, serializer);
     sse_encode_String(self.username, serializer);
     sse_encode_String(self.url, serializer);
+    sse_encode_String(self.category, serializer);
+    sse_encode_bool(self.favourite, serializer);
     sse_encode_i_64(self.updatedAt, serializer);
   }
 

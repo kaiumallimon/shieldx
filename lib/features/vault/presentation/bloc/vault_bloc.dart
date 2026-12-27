@@ -17,6 +17,7 @@ class VaultBloc extends Bloc<VaultEvent, VaultState> {
     on<VaultEntryDeleted>(_onEntryDeleted);
     on<VaultEntryOpened>(_onEntryOpened);
     on<VaultEntryClosed>(_onEntryClosed);
+    on<VaultFavouriteToggled>(_onFavouriteToggled);
   }
 
   final VaultRepository _repository;
@@ -118,6 +119,23 @@ class VaultBloc extends Bloc<VaultEvent, VaultState> {
     if (current is! VaultUnlocked) return;
     final entry = await _repository.getEntry(event.id);
     emit(current.copyWith(selectedEntry: entry));
+  }
+
+  Future<void> _onFavouriteToggled(
+    VaultFavouriteToggled event,
+    Emitter<VaultState> emit,
+  ) async {
+    final current = state;
+    if (current is! VaultUnlocked) return;
+    await _repository.setFavourite(event.id, event.favourite);
+    emit(
+      current.copyWith(
+        entries: await _repository.listEntries(),
+        selectedEntry: current.selectedEntry?.id == event.id
+            ? await _repository.getEntry(event.id)
+            : current.selectedEntry,
+      ),
+    );
   }
 
   void _onEntryClosed(VaultEntryClosed event, Emitter<VaultState> emit) {

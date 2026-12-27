@@ -36,6 +36,8 @@ class VaultLocalDataSource {
             title: entry.title,
             username: entry.username,
             url: entry.url,
+            category: entry.category,
+            favourite: entry.favourite,
           ),
         )
         .toList();
@@ -50,6 +52,8 @@ class VaultLocalDataSource {
       password: entry.password,
       url: entry.url,
       notes: entry.notes,
+      category: entry.category,
+      favourite: entry.favourite,
     );
   }
 
@@ -61,6 +65,8 @@ class VaultLocalDataSource {
       password: entry.password,
       url: entry.url,
       notes: entry.notes,
+      category: entry.category,
+      favourite: entry.favourite,
     );
   }
 
@@ -73,10 +79,16 @@ class VaultLocalDataSource {
       password: entry.password,
       url: entry.url,
       notes: entry.notes,
+      category: entry.category,
+      favourite: entry.favourite,
     );
   }
 
   Future<void> deleteEntry(String id) async {
     await rust.deleteEntry(path: await _path, id: id);
+  }
+
+  Future<void> setFavourite(String id, bool favourite) async {
+    await rust.setFavourite(path: await _path, id: id, favourite: favourite);
   }
 }

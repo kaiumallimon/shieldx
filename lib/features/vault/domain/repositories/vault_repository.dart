@@ -27,4 +27,7 @@ abstract interface class VaultRepository {
 
   // delete a password entry
   Future<void> deleteEntry(String id);
+
+  // star or unstar a password entry
+  Future<void> setFavourite(String id, bool favourite);
 }

@@ -46,6 +46,8 @@ Future<EntryDetails> addEntry({
   required String password,
   required String url,
   required String notes,
+  required String category,
+  required bool favourite,
 }) => RustLib.instance.api.crateApiVaultApiAddEntry(
   path: path,
   title: title,
@@ -53,6 +55,8 @@ Future<EntryDetails> addEntry({
   password: password,
   url: url,
   notes: notes,
+  category: category,
+  favourite: favourite,
 );
 
 Future<EntryDetails> updateEntry({
@@ -63,6 +67,8 @@ Future<EntryDetails> updateEntry({
   required String password,
   required String url,
   required String notes,
+  required String category,
+  required bool favourite,
 }) => RustLib.instance.api.crateApiVaultApiUpdateEntry(
   path: path,
   id: id,
@@ -71,6 +77,18 @@ Future<EntryDetails> updateEntry({
   password: password,
   url: url,
   notes: notes,
+  category: category,
+  favourite: favourite,
+);
+
+Future<EntryDetails> setFavourite({
+  required String path,
+  required String id,
+  required bool favourite,
+}) => RustLib.instance.api.crateApiVaultApiSetFavourite(
+  path: path,
+  id: id,
+  favourite: favourite,
 );
 
 Future<void> deleteEntry({required String path, required String id}) =>
@@ -93,6 +111,8 @@ class EntryDetails {
   final String password;
   final String url;
   final String notes;
+  final String category;
+  final bool favourite;
   final PlatformInt64 createdAt;
   final PlatformInt64 updatedAt;
 
@@ -103,6 +123,8 @@ class EntryDetails {
     required this.password,
     required this.url,
     required this.notes,
+    required this.category,
+    required this.favourite,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -115,6 +137,8 @@ class EntryDetails {
       password.hashCode ^
       url.hashCode ^
       notes.hashCode ^
+      category.hashCode ^
+      favourite.hashCode ^
       createdAt.hashCode ^
       updatedAt.hashCode;
 
@@ -129,6 +153,8 @@ class EntryDetails {
           password == other.password &&
           url == other.url &&
           notes == other.notes &&
+          category == other.category &&
+          favourite == other.favourite &&
           createdAt == other.createdAt &&
           updatedAt == other.updatedAt;
 }
@@ -138,6 +164,8 @@ class EntrySummary {
   final String title;
   final String username;
   final String url;
+  final String category;
+  final bool favourite;
   final PlatformInt64 updatedAt;
 
   const EntrySummary({
@@ -145,6 +173,8 @@ class EntrySummary {
     required this.title,
     required this.username,
     required this.url,
+    required this.category,
+    required this.favourite,
     required this.updatedAt,
   });
 
@@ -154,6 +184,8 @@ class EntrySummary {
       title.hashCode ^
       username.hashCode ^
       url.hashCode ^
+      category.hashCode ^
+      favourite.hashCode ^
       updatedAt.hashCode;
 
   @override
@@ -165,5 +197,7 @@ class EntrySummary {
           title == other.title &&
           username == other.username &&
           url == other.url &&
+          category == other.category &&
+          favourite == other.favourite &&
           updatedAt == other.updatedAt;
 }

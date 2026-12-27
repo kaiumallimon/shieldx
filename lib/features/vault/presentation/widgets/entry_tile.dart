@@ -95,6 +95,14 @@ class EntryTile extends StatelessWidget {
                   ],
                 ),
               ),
+              if (entry.favourite) ...[
+                const Icon(
+                  FluentIcons.star_24_filled,
+                  size: 16,
+                  color: Color(0xFFFF9F0A),
+                ),
+                const SizedBox(width: 6),
+              ],
               Icon(
                 FluentIcons.chevron_right_24_regular,
                 size: 16,

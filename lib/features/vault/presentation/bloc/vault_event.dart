@@ -64,6 +64,16 @@ final class VaultEntryClosed extends VaultEvent {
   const VaultEntryClosed();
 }
 
+final class VaultFavouriteToggled extends VaultEvent {
+  const VaultFavouriteToggled(this.id, this.favourite);
+
+  final String id;
+  final bool favourite;
+
+  @override
+  List<Object?> get props => [id, favourite];
+}
+
 final class VaultEntryUpdated extends VaultEvent {
   const VaultEntryUpdated(this.id, this.entry);
 

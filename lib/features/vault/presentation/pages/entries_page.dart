@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shieldx/core/router/app_router.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
 import 'package:shieldx/features/vault/presentation/widgets/entry_details_sheet.dart';
@@ -19,6 +20,7 @@ class EntriesPage extends StatefulWidget {
 
 class _EntriesPageState extends State<EntriesPage> {
   String _query = '';
+  String _filter = ''; // '' = all, 'favourites', or a category name
 
   @override
   Widget build(BuildContext context) {
@@ -41,16 +43,23 @@ class _EntriesPageState extends State<EntriesPage> {
       builder: (context, state) {
         final allEntries = state is VaultUnlocked ? state.entries : const [];
         final query = _query.trim().toLowerCase();
-        final entries = query.isEmpty
-            ? allEntries
-            : allEntries
-                  .where(
-                    (entry) =>
-                        entry.title.toLowerCase().contains(query) ||
-                        entry.username.toLowerCase().contains(query) ||
-                        entry.url.toLowerCase().contains(query),
-                  )
-                  .toList();
+        final entries = allEntries.where((entry) {
+          final matchesFilter = switch (_filter) {
+            '' => true,
+            'favourites' => entry.favourite,
+            _ => entry.category == _filter,
+          };
+          final matchesQuery =
+              query.isEmpty ||
+              entry.title.toLowerCase().contains(query) ||
+              entry.username.toLowerCase().contains(query) ||
+              entry.url.toLowerCase().contains(query) ||
+              entry.category.toLowerCase().contains(query);
+          return matchesFilter && matchesQuery;
+        }).toList();
+        final usedCategories = vaultCategories
+            .where((c) => allEntries.any((e) => e.category == c))
+            .toList();
         final isDark = Theme.of(context).brightness == Brightness.dark;
 
         return Scaffold(
@@ -108,6 +117,44 @@ class _EntriesPageState extends State<EntriesPage> {
                       ),
                     ),
                   ),
+                  if (allEntries.isNotEmpty) ...[
+                    const SizedBox(height: 14),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          ChoiceChip(
+                            label: const Text('All'),
+                            selected: _filter.isEmpty,
+                            onSelected: (_) => setState(() => _filter = ''),
+                          ),
+                          const SizedBox(width: 8),
+                          ChoiceChip(
+                            avatar: Icon(
+                              FluentIcons.star_24_filled,
+                              size: 14,
+                              color: _filter == 'favourites'
+                                  ? Theme.of(context).colorScheme.onPrimary
+                                  : const Color(0xFFFF9F0A),
+                            ),
+                            label: const Text('Favourites'),
+                            selected: _filter == 'favourites',
+                            onSelected: (_) =>
+                                setState(() => _filter = 'favourites'),
+                          ),
+                          for (final category in usedCategories) ...[
+                            const SizedBox(width: 8),
+                            ChoiceChip(
+                              label: Text(category),
+                              selected: _filter == category,
+                              onSelected: (_) =>
+                                  setState(() => _filter = category),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 24),
                   if (entries.isEmpty)
                     _emptyState(context, allEntries.isEmpty)
@@ -115,7 +162,13 @@ class _EntriesPageState extends State<EntriesPage> {
                     Padding(
                       padding: const EdgeInsets.only(left: 4, bottom: 8),
                       child: Text(
-                        query.isEmpty ? 'ALL ENTRIES' : 'RESULTS',
+                        query.isNotEmpty
+                            ? 'RESULTS'
+                            : switch (_filter) {
+                                '' => 'ALL ENTRIES',
+                                'favourites' => 'FAVOURITES',
+                                _ => _filter.toUpperCase(),
+                              },
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,

@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +59,8 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
   );
   late final _url = TextEditingController(text: widget.existing?.url);
   late final _notes = TextEditingController(text: widget.existing?.notes);
+  late String _category = widget.existing?.category ?? '';
+  late bool _favourite = widget.existing?.favourite ?? false;
 
   @override
   void dispose() {
@@ -90,6 +93,8 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
         password: _password.text,
         url: _url.text,
         notes: _notes.text,
+        category: _category,
+        favourite: _favourite,
       ),
     );
   }
@@ -162,6 +167,57 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
             label: 'URL',
             hintText: 'https://example.com',
             keyboardType: TextInputType.url,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Category',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.onSurface
+                  .withValues(alpha: 0.65),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              ChoiceChip(
+                label: const Text('None'),
+                selected: _category.isEmpty,
+                onSelected: (_) => setState(() => _category = ''),
+              ),
+              for (final category in vaultCategories)
+                ChoiceChip(
+                  label: Text(category),
+                  selected: _category == category,
+                  onSelected: (_) => setState(() => _category = category),
+                ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(
+                _favourite
+                    ? FluentIcons.star_24_filled
+                    : FluentIcons.star_24_regular,
+                size: 20,
+                color: _favourite
+                    ? const Color(0xFFFF9F0A)
+                    : Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: 0.5),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text('Favourite', style: TextStyle(fontSize: 15)),
+              ),
+              CupertinoSwitch(
+                value: _favourite,
+                onChanged: (value) => setState(() => _favourite = value),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           AppTextField(
