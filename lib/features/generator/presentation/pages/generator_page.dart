@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
+import 'package:shieldx/core/widgets/filter_pill.dart';
 import 'package:shieldx/features/generator/presentation/widgets/password_strength.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
@@ -498,10 +499,10 @@ class _GeneratorPageState extends State<GeneratorPage> {
                 for (final sep in ['-', '_', '.', ' '])
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: Text(sep == ' ' ? 'space' : sep),
+                    child: FilterPill(
+                      label: sep == ' ' ? 'space' : sep,
                       selected: _separator == sep,
-                      onSelected: (_) {
+                      onTap: () {
                         setState(() => _separator = sep);
                         _regenerate();
                       },
