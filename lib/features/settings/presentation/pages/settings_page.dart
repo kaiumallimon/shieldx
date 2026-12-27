@@ -491,7 +491,7 @@ class _ThemePreviewCard extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               color: theme.colorScheme.onSurface.withValues(
                 alpha: selected ? 1 : 0.55,
