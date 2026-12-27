@@ -1,0 +1,79 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:local_auth/local_auth.dart';
+
+/// Biometric unlock: the master password is kept in the platform secure
+/// storage (Android Keystore / iOS Keychain) and only released to the
+/// unlock flow after a successful fingerprint or face check.
+abstract final class BiometricUnlock {
+  static const _key = 'shieldx.master_password';
+  static const _storage = FlutterSecureStorage();
+  static final _auth = LocalAuthentication();
+
+  static Future<List<BiometricType>> availableTypes() async {
+    try {
+      if (!await _auth.canCheckBiometrics) return const [];
+      return await _auth.getAvailableBiometrics();
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  static Future<bool> get isSupported async =>
+      (await availableTypes()).isNotEmpty;
+
+  static String labelFor(List<BiometricType> types) {
+    if (types.contains(BiometricType.face) &&
+        types.contains(BiometricType.fingerprint)) {
+      return 'fingerprint or face';
+    }
+    if (types.contains(BiometricType.face)) return 'face';
+    if (types.contains(BiometricType.iris)) return 'iris';
+    return 'fingerprint';
+  }
+
+  static Future<bool> get isEnabled async {
+    try {
+      return await _storage.read(key: _key) != null;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static Future<bool> _authenticate(String reason) async {
+    try {
+      return await _auth.authenticate(
+        localizedReason: reason,
+        biometricOnly: true,
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Stores [masterPassword] after a successful biometric check.
+  static Future<bool> enable(String masterPassword) async {
+    if (!await _authenticate('Confirm to enable biometric unlock')) {
+      return false;
+    }
+    await _storage.write(key: _key, value: masterPassword);
+    return true;
+  }
+
+  static Future<void> disable() => _storage.delete(key: _key);
+
+  /// Keeps the stored password in sync after a master-password change.
+  static Future<void> updateIfEnabled(String newPassword) async {
+    if (await isEnabled) {
+      await _storage.write(key: _key, value: newPassword);
+    }
+  }
+
+  /// Returns the stored master password after a successful biometric
+  /// check, or null if cancelled/failed/not enabled.
+  static Future<String?> unlockPassword() async {
+    final stored = await _storage.read(key: _key);
+    if (stored == null) return null;
+    if (!await _authenticate('Unlock your ShieldX vault')) return null;
+    return stored;
+  }
+}

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shieldx/core/router/app_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shieldx/core/security/biometric_unlock.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 
@@ -43,6 +44,27 @@ class _LockedViewState extends State<_LockedView> {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
   String? _localError;
+  String? _biometricLabel;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.state.exists) _checkBiometric();
+  }
+
+  Future<void> _checkBiometric() async {
+    final types = await BiometricUnlock.availableTypes();
+    if (types.isEmpty || !await BiometricUnlock.isEnabled) return;
+    if (!mounted) return;
+    setState(() => _biometricLabel = BiometricUnlock.labelFor(types));
+    _biometricUnlock();
+  }
+
+  Future<void> _biometricUnlock() async {
+    final password = await BiometricUnlock.unlockPassword();
+    if (password == null || !mounted) return;
+    context.read<VaultBloc>().add(VaultUnlockSubmitted(password));
+  }
 
   @override
   void dispose() {
@@ -149,6 +171,17 @@ class _LockedViewState extends State<_LockedView> {
                         )
                       : Text(exists ? 'Unlock vault' : 'Create vault'),
                 ),
+                if (exists && _biometricLabel != null) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: widget.state.busy ? null : _biometricUnlock,
+                    icon: const Icon(
+                      FluentIcons.fingerprint_24_regular,
+                      size: 20,
+                    ),
+                    label: Text('Unlock with $_biometricLabel'),
+                  ),
+                ],
               ],
             ),
           ),

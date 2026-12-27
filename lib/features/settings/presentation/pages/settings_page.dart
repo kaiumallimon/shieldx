@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shieldx/core/router/app_router.dart';
+import 'package:shieldx/core/security/biometric_unlock.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
@@ -71,6 +72,7 @@ class SettingsPage extends StatelessWidget {
                     value: '${settings.clipboardSeconds} sec',
                     onTap: () => _pickClipboard(context, settings),
                   ),
+                  const _BiometricRow(),
                   _ValueRow(
                     icon: FluentIcons.key_24_regular,
                     label: 'Change master password',
@@ -205,6 +207,7 @@ class SettingsPage extends StatelessWidget {
         currentPassword: result.$1,
         newPassword: result.$2,
       );
+      await BiometricUnlock.updateIfEnabled(result.$2);
       messenger.showSnackBar(
         const SnackBar(content: Text('Master password changed.')),
       );
@@ -661,6 +664,144 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
           FilledButton(
             onPressed: _submit,
             child: const Text('Change password'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BiometricRow extends StatefulWidget {
+  const _BiometricRow();
+
+  @override
+  State<_BiometricRow> createState() => _BiometricRowState();
+}
+
+class _BiometricRowState extends State<_BiometricRow> {
+  bool? _supported;
+  bool _enabled = false;
+  String _label = 'Biometric unlock';
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final types = await BiometricUnlock.availableTypes();
+    final enabled = await BiometricUnlock.isEnabled;
+    if (!mounted) return;
+    setState(() {
+      _supported = types.isNotEmpty;
+      _enabled = enabled;
+      if (types.isNotEmpty) {
+        final name = BiometricUnlock.labelFor(types);
+        _label = '${name[0].toUpperCase()}${name.substring(1)} unlock';
+      }
+    });
+  }
+
+  Future<void> _toggle(bool value) async {
+    if (!value) {
+      await BiometricUnlock.disable();
+      if (mounted) setState(() => _enabled = false);
+      return;
+    }
+    final password = await showModalSheet<String>(
+      context: context,
+      builder: (_) => const _ConfirmPasswordSheet(),
+    );
+    if (password == null || !mounted) return;
+    final dir = await getApplicationSupportDirectory();
+    try {
+      await rust.unlockVault(
+        path: '${dir.path}/shieldx.vault.json',
+        masterPassword: password,
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Wrong master password.')));
+      }
+      return;
+    }
+    final ok = await BiometricUnlock.enable(password);
+    if (!mounted) return;
+    setState(() => _enabled = ok);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok ? 'Biometric unlock enabled.' : 'Biometric check cancelled.',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_supported == false) return const SizedBox.shrink();
+    return _SwitchRow(
+      icon: FluentIcons.fingerprint_24_regular,
+      label: _label,
+      value: _enabled,
+      onChanged: _supported == null ? (_) {} : _toggle,
+    );
+  }
+}
+
+class _ConfirmPasswordSheet extends StatefulWidget {
+  const _ConfirmPasswordSheet();
+
+  @override
+  State<_ConfirmPasswordSheet> createState() => _ConfirmPasswordSheetState();
+}
+
+class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Confirm master password', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 6),
+          Text(
+            'It will be stored in this device\'s secure storage and '
+            'released only after a biometric check.',
+            style: TextStyle(
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 18),
+          AppTextField(
+            controller: _controller,
+            label: 'Master password',
+            prefixIcon: FluentIcons.lock_closed_24_regular,
+            obscureText: true,
+            showVisibilityToggle: true,
+            autofocus: true,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => Navigator.of(context).pop(_controller.text),
+          ),
+          const SizedBox(height: 18),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(_controller.text),
+            child: const Text('Enable'),
           ),
         ],
       ),
