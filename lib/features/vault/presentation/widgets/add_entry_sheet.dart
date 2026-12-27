@@ -67,6 +67,8 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
   );
   late String _category = widget.existing?.category ?? '';
   late bool _favourite = widget.existing?.favourite ?? false;
+  String? _titleError;
+  String? _totpError;
 
   @override
   void dispose() {
@@ -99,6 +101,15 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
   }
 
   void _save() {
+    final secret = _totpSecret.text.replaceAll(RegExp(r'[\s-]'), '');
+    setState(() {
+      _titleError = _title.text.trim().isEmpty ? 'Title is required' : null;
+      _totpError =
+          secret.isNotEmpty && !RegExp(r'^[A-Za-z2-7]+=*$').hasMatch(secret)
+          ? 'That does not look like a valid base32 secret'
+          : null;
+    });
+    if (_titleError != null || _totpError != null) return;
     Navigator.pop(
       context,
       NewVaultEntry(
@@ -147,6 +158,10 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
             controller: _title,
             label: 'Title',
             required: true,
+            errorText: _titleError,
+            onChanged: (_) {
+              if (_titleError != null) setState(() => _titleError = null);
+            },
             hintText: 'e.g. GitHub',
             autofocus: true,
           ),
@@ -238,6 +253,10 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
           AppTextField(
             controller: _totpSecret,
             label: '2FA secret (TOTP)',
+            errorText: _totpError,
+            onChanged: (_) {
+              if (_totpError != null) setState(() => _totpError = null);
+            },
             hintText: 'Base32 secret from the site',
             prefixIcon: FluentIcons.shield_keyhole_24_regular,
           ),

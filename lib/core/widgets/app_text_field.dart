@@ -15,6 +15,7 @@ class AppTextField extends StatefulWidget {
     this.autofocus = false,
     this.enabled = true,
     this.required = false,
+    this.errorText,
     this.keyboardType,
     this.textInputAction,
     this.onSubmitted,
@@ -32,6 +33,7 @@ class AppTextField extends StatefulWidget {
   final bool autofocus;
   final bool enabled;
   final bool required;
+  final String? errorText;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
@@ -160,13 +162,25 @@ class _AppTextFieldState extends State<AppTextField> {
                   )
                 : null,
             border: border(Colors.transparent, 0),
-            enabledBorder: border(Colors.transparent, 0),
             focusedBorder: border(
-              theme.colorScheme.onSurface.withValues(alpha: 0.25),
+              widget.errorText != null
+                  ? const Color(0xFFD70015)
+                  : theme.colorScheme.onSurface.withValues(alpha: 0.25),
               1.2,
             ),
+            enabledBorder: widget.errorText != null
+                ? border(const Color(0xFFD70015), 1.2)
+                : border(Colors.transparent, 0),
           ),
         ),
+        if (widget.errorText != null)
+          Padding(
+            padding: const EdgeInsets.only(left: 6, top: 6),
+            child: Text(
+              widget.errorText!,
+              style: const TextStyle(fontSize: 13, color: Color(0xFFD70015)),
+            ),
+          ),
       ],
     );
   }
