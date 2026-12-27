@@ -15,6 +15,7 @@ import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:shieldx/features/sync/data/sync_service.dart';
 import 'package:shieldx/features/sync/presentation/widgets/sync_section.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/src/rust/api/vault_api.dart' as rust;
@@ -206,7 +207,14 @@ class SettingsPage extends StatelessWidget {
       builder: (_) => const _ChangePasswordSheet(),
     );
     if (result == null) return;
+    var syncUpdated = false;
     try {
+      // Update the sync sign-in key first. If that fails, abort before
+      // touching the local vault so both stay on the same password.
+      syncUpdated = await SyncService.instance.changeAuthKey(
+        currentPassword: result.$1,
+        newPassword: result.$2,
+      );
       await rust.changeMasterPassword(
         path: path,
         currentPassword: result.$1,
@@ -215,6 +223,16 @@ class SettingsPage extends StatelessWidget {
       await BiometricUnlock.updateIfEnabled(result.$2);
       showAppSnackBar(null, 'Master password changed.', messenger: messenger);
     } catch (_) {
+      if (syncUpdated) {
+        // Local change failed after the server moved: roll the server
+        // back so sync sign-in matches the unchanged vault.
+        try {
+          await SyncService.instance.changeAuthKey(
+            currentPassword: result.$2,
+            newPassword: result.$1,
+          );
+        } catch (_) {}
+      }
       showAppSnackBar(
         null,
         'Could not change password. Check current password.',

@@ -74,6 +74,33 @@ class SyncService {
   Future<SyncOutcome> signIn(String email, String masterPassword) =>
       _authenticate('/v1/login', email, masterPassword);
 
+  /// Updates the sync sign-in key after a master-password change.
+  /// Returns false when not signed in to sync. Throws [SyncException]
+  /// when the server update fails, so the caller can abort the local
+  /// password change and keep local and server credentials in step.
+  Future<bool> changeAuthKey({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final account = await this.account();
+    if (account == null) return false;
+    final currentAuthKey = await rust.deriveAuthKey(
+      email: account.email,
+      masterPassword: currentPassword,
+    );
+    final newAuthKey = await rust.deriveAuthKey(
+      email: account.email,
+      masterPassword: newPassword,
+    );
+    final response = await _request(
+      'POST',
+      '/v1/change-auth',
+      body: {'currentAuthKey': currentAuthKey, 'newAuthKey': newAuthKey},
+    );
+    await _storeSession(account.email, response);
+    return true;
+  }
+
   Future<SyncOutcome> _authenticate(
     String path,
     String email,

@@ -220,6 +220,35 @@ async function requireUser(request, env) {
   return verifyToken(env, header.slice(7));
 }
 
+
+async function changeAuth(request, env) {
+  const userId = await requireUser(request, env);
+  if (!userId) return error("Unauthorized.", 401);
+  const { currentAuthKey, newAuthKey } = await request.json().catch(() => ({}));
+  if (!validAuthKey(currentAuthKey) || !validAuthKey(newAuthKey)) {
+    return error("Invalid auth key.", 400);
+  }
+  const user = await env.DB.prepare(
+    "SELECT auth_salt, auth_hash FROM users WHERE id = ?",
+  )
+    .bind(userId)
+    .first();
+  if (!user) return error("Unauthorized.", 401);
+  const candidate = await hashAuthKey(currentAuthKey, user.auth_salt);
+  if (!timingSafeEqual(candidate, user.auth_hash)) {
+    return error("Current master password is incorrect.", 403);
+  }
+  const salt = toHex(crypto.getRandomValues(new Uint8Array(16)));
+  await env.DB.batch([
+    env.DB.prepare(
+      "UPDATE users SET auth_salt = ?, auth_hash = ? WHERE id = ?",
+    ).bind(salt, await hashAuthKey(newAuthKey, salt), userId),
+    // Revoke every existing session; a fresh one is issued below.
+    env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId),
+  ]);
+  return json(await createSession(env, userId));
+}
+
 async function getVault(request, env) {
   const userId = await requireUser(request, env);
   if (!userId) return error("Unauthorized.", 401);
@@ -279,6 +308,8 @@ export default {
           return login(request, env);
         case "POST /v1/refresh":
           return refresh(request, env);
+        case "POST /v1/change-auth":
+          return changeAuth(request, env);
         case "GET /v1/vault":
           return getVault(request, env);
         case "PUT /v1/vault":
