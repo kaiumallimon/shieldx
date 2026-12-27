@@ -166,7 +166,7 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
                       ? 'Edit entry'
                       : widget.totpOnly
                       ? 'Add code'
-                      : 'Add entry',
+                      : 'Add password entry',
                   style: Theme.of(context).textTheme.titleLarge
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
@@ -280,7 +280,7 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
               ),
             ],
           ),
-          if (!widget.titleUsernameOnly) ...[
+          if (widget.totpOnly) ...[
             const SizedBox(height: 12),
             AppTextField(
               controller: _totpSecret,
