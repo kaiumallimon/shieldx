@@ -133,6 +133,7 @@ class _LockedViewState extends State<_LockedView> {
                 AppTextField(
                   controller: _passwordController,
                   label: 'Master password',
+                  hintText: 'Enter your master password',
                   prefixIcon: FluentIcons.lock_closed_24_regular,
                   obscureText: true,
                   showVisibilityToggle: true,
@@ -150,6 +151,7 @@ class _LockedViewState extends State<_LockedView> {
                   AppTextField(
                     controller: _confirmController,
                     label: 'Confirm master password',
+                    hintText: 'Repeat your master password',
                     prefixIcon: FluentIcons.lock_closed_24_regular,
                     obscureText: true,
                     showVisibilityToggle: true,
@@ -170,7 +172,7 @@ class _LockedViewState extends State<_LockedView> {
                           height: 22,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
-                            color: Colors.black,
+                            color: Colors.white,
                           ),
                         )
                       : Text(exists ? 'Unlock vault' : 'Create vault'),
@@ -180,9 +182,8 @@ class _LockedViewState extends State<_LockedView> {
                   FilledButton.icon(
                     onPressed: widget.state.busy ? null : _biometricUnlock,
                     style: FilledButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.primary
-                          .withValues(alpha: 0.12),
-                      foregroundColor: Theme.of(context).colorScheme.primary,
+                      backgroundColor: Theme.of(context).colorScheme.primary,
+                      foregroundColor: Colors.white,
                       overlayColor: Colors.transparent,
                       shadowColor: Colors.transparent,
                       splashFactory: NoSplash.splashFactory,
