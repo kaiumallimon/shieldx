@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
 import 'package:shieldx/features/generator/presentation/widgets/password_strength.dart';
@@ -182,7 +183,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
                           ],
                         ),
                       ),
-                      Slider(
+                      CupertinoSlider(
                         value: _length,
                         min: 8,
                         max: 64,
@@ -267,7 +268,7 @@ class _OptionRow extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          Switch(value: value, onChanged: onChanged),
+          CupertinoSwitch(value: value, onChanged: onChanged),
         ],
       ),
     );
