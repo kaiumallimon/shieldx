@@ -67,10 +67,8 @@ class _AppShellPageState extends State<AppShellPage> {
               onDestinationSelected: _onDestinationSelected,
               labelType: NavigationRailLabelType.all,
               backgroundColor: theme.colorScheme.surface,
-              indicatorColor: theme.colorScheme.primary.withValues(alpha: 0.16),
-              selectedIconTheme: IconThemeData(
-                color: theme.colorScheme.primary,
-              ),
+              indicatorColor: const Color(0xFF007AFF).withValues(alpha: 0.16),
+              selectedIconTheme: IconThemeData(color: Color(0xFF007AFF)),
               destinations: [
                 for (final destination in _destinations)
                   NavigationRailDestination(
@@ -107,6 +105,8 @@ class _AppShellPageState extends State<AppShellPage> {
           onDestinationSelected: _onDestinationSelected,
           collapsed: collapsed,
           style: CollapsibleFloatingNavStyle(
+            selectedColor: const Color(0xFF007AFF),
+            indicatorColor: const Color(0xFF007AFF).withValues(alpha: 0.16),
             showFadeGradient: true,
             fadeHeight: 10,
             fadeColor: theme.scaffoldBackgroundColor,
