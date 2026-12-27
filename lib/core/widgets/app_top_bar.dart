@@ -120,6 +120,10 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                         ),
                       ),
                     ),
+                    // Balance the back button so a centered title is
+                    // centered on the screen, not in the leftover space.
+                    if (shouldCenter && onBack != null && actions.isEmpty)
+                      const SizedBox(width: 58),
                     for (final action in actions.take(3)) ...[
                       const SizedBox(width: 8),
                       _circleButton(
