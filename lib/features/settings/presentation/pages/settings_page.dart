@@ -450,7 +450,7 @@ class _ThemePreviewCard extends StatelessWidget {
           AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOutCubic,
-            height: 108,
+            height: 92,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
@@ -545,11 +545,11 @@ class _MiniApp extends StatelessWidget {
     );
     return Container(
       color: background,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          bar(24, line, 5),
+          bar(18, line, 4),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.all(7),
@@ -560,16 +560,16 @@ class _MiniApp extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                bar(34, faint, 4),
+                bar(26, faint, 3),
                 const SizedBox(height: 5),
-                bar(24, faint, 4),
+                bar(18, faint, 3),
                 const SizedBox(height: 5),
-                bar(28, faint, 4),
+                bar(21, faint, 3),
               ],
             ),
           ),
           const SizedBox(height: 8),
-          bar(38, const Color(0xFF0A84FF), 10),
+          bar(28, const Color(0xFF0A84FF), 8),
         ],
       ),
     );
