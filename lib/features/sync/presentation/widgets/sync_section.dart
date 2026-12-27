@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -165,6 +168,11 @@ class _SyncSectionState extends State<SyncSection> {
       await VaultLocalDataSource().deleteVaultFile();
       await BiometricUnlock.disable();
       await settings.resetToDefaults();
+      try {
+        final dir = await getApplicationSupportDirectory();
+        final onboarding = File('${dir.path}/shieldx.onboarding.json');
+        if (await onboarding.exists()) await onboarding.delete();
+      } catch (_) {}
       bloc.add(const VaultLockRequested());
       router.go(AppRoutes.gate);
       showAppSnackBar(null, 'Account deleted.', messenger: messenger);
