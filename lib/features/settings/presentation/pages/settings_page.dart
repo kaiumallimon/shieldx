@@ -838,7 +838,26 @@ class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Change master password', style: theme.textTheme.titleLarge),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Change master password',
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+              IconButton(
+                tooltip: 'Cancel',
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(FluentIcons.dismiss_24_regular),
+                style: IconButton.styleFrom(
+                  backgroundColor: theme.colorScheme.onSurface.withValues(
+                    alpha: 0.08,
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 18),
           AppTextField(
             controller: _current,
