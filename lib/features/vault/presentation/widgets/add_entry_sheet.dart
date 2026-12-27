@@ -13,12 +13,14 @@ import 'package:shieldx/src/rust/api/generator_api.dart';
 Future<void> showAddEntrySheet(
   BuildContext context, {
   String? initialPassword,
+  bool totpOnly = false,
 }) async {
   final bloc = context.read<VaultBloc>();
 
   final entry = await showModalSheet<NewVaultEntry>(
     context: context,
-    builder: (_) => _AddEntrySheet(initialPassword: initialPassword),
+    builder: (_) =>
+        _AddEntrySheet(initialPassword: initialPassword, totpOnly: totpOnly),
   );
 
   if (entry != null && entry.title.trim().isNotEmpty) {
@@ -43,10 +45,15 @@ Future<void> showEditEntrySheet(
 }
 
 class _AddEntrySheet extends StatefulWidget {
-  const _AddEntrySheet({this.existing, this.initialPassword});
+  const _AddEntrySheet({
+    this.existing,
+    this.initialPassword,
+    this.totpOnly = false,
+  });
 
   final VaultEntryDetails? existing;
   final String? initialPassword;
+  final bool totpOnly;
 
   @override
   State<_AddEntrySheet> createState() => _AddEntrySheetState();
@@ -137,7 +144,11 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
             children: [
               Expanded(
                 child: Text(
-                  widget.existing == null ? 'Add entry' : 'Edit entry',
+                  widget.existing != null
+                      ? 'Edit entry'
+                      : widget.totpOnly
+                      ? 'Add code'
+                      : 'Add entry',
                   style: Theme.of(context).textTheme.titleLarge
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
@@ -171,34 +182,36 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
             label: 'Username',
             hintText: 'Enter username or email',
           ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _password,
-            label: 'Password',
-            hintText: 'Enter password',
-            obscureText: true,
-            showVisibilityToggle: true,
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(child: PasswordStrength(password: _password.text)),
-              const SizedBox(width: 10),
-              TextButton.icon(
-                onPressed: _generate,
-                icon: const Icon(FluentIcons.wand_24_regular, size: 18),
-                label: const Text('Generate'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _url,
-            label: 'URL',
-            hintText: 'https://example.com',
-            keyboardType: TextInputType.url,
-          ),
+          if (!widget.totpOnly) ...[
+            const SizedBox(height: 12),
+            AppTextField(
+              controller: _password,
+              label: 'Password',
+              hintText: 'Enter password',
+              obscureText: true,
+              showVisibilityToggle: true,
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(child: PasswordStrength(password: _password.text)),
+                const SizedBox(width: 10),
+                TextButton.icon(
+                  onPressed: _generate,
+                  icon: const Icon(FluentIcons.wand_24_regular, size: 18),
+                  label: const Text('Generate'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            AppTextField(
+              controller: _url,
+              label: 'URL',
+              hintText: 'https://example.com',
+              keyboardType: TextInputType.url,
+            ),
+          ],
           const SizedBox(height: 16),
           Text(
             'Category',
@@ -260,16 +273,18 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
             hintText: 'Base32 secret from the site',
             prefixIcon: FluentIcons.shield_keyhole_24_regular,
           ),
-          const SizedBox(height: 12),
-          AppTextField(
-            controller: _notes,
-            label: 'Notes',
-            hintText: 'Write notes here...',
-            minLines: 5,
-            maxLines: 8,
-            keyboardType: TextInputType.multiline,
-            textInputAction: TextInputAction.newline,
-          ),
+          if (!widget.totpOnly) ...[
+            const SizedBox(height: 12),
+            AppTextField(
+              controller: _notes,
+              label: 'Notes',
+              hintText: 'Write notes here...',
+              minLines: 5,
+              maxLines: 8,
+              keyboardType: TextInputType.multiline,
+              textInputAction: TextInputAction.newline,
+            ),
+          ],
           const SizedBox(height: 20),
           FilledButton(
             onPressed: _save,

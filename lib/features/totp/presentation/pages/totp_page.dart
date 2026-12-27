@@ -21,7 +21,7 @@ class TotpPage extends StatelessWidget {
           AppTopBarAction(
             icon: FluentIcons.add_24_regular,
             tooltip: 'Add code',
-            onPressed: () => showAddEntrySheet(context),
+            onPressed: () => showAddEntrySheet(context, totpOnly: true),
           ),
         ],
       ),
@@ -164,7 +164,7 @@ class TotpPage extends StatelessWidget {
         ),
         const SizedBox(height: 20),
         FilledButton.icon(
-          onPressed: () => showAddEntrySheet(context),
+          onPressed: () => showAddEntrySheet(context, totpOnly: true),
           icon: const Icon(FluentIcons.add_20_regular, size: 18),
           label: const Text('Add code'),
         ),
