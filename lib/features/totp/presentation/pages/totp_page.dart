@@ -41,18 +41,19 @@ class TotpPage extends StatelessWidget {
               ),
             );
           }
-          return Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  MediaQuery.paddingOf(context).top + 66,
-                  16,
-                  120,
-                ),
-                children: [
-                  ...[
+          return SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              MediaQuery.paddingOf(context).top + 66,
+              16,
+              120,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                     Container(
                       decoration: BoxDecoration(
                         color: theme.colorScheme.surface,
@@ -89,7 +90,7 @@ class TotpPage extends StatelessWidget {
                       ),
                     ),
                   ],
-                ],
+                ),
               ),
             ),
           );
