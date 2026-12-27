@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -106,33 +107,54 @@ class _TotpCodeViewState extends State<TotpCodeView> {
           ),
           if (widget.expanded) const Spacer() else const SizedBox(width: 12),
           SizedBox(
-            width: 22,
-            height: 22,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                CircularProgressIndicator(
-                  value: remaining / 30,
-                  strokeWidth: 2.5,
-                  color: expiring
-                      ? const Color(0xFFFF453A)
-                      : theme.colorScheme.primary,
-                  backgroundColor: theme.colorScheme.onSurface.withValues(
-                    alpha: 0.12,
-                  ),
-                ),
-                Text(
-                  '$remaining',
-                  style: const TextStyle(
-                    fontSize: 9,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+            width: 24,
+            height: 24,
+            child: CustomPaint(
+              painter: _CountdownPainter(
+                fraction: remaining / 30,
+                color: expiring
+                    ? const Color(0xFFFF453A)
+                    : theme.colorScheme.primary,
+                trackColor: theme.colorScheme.onSurface.withValues(alpha: 0.12),
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+/// Google Authenticator style pie countdown: a filled wedge that
+/// drains as the 30 second window runs out. No seconds shown.
+class _CountdownPainter extends CustomPainter {
+  const _CountdownPainter({
+    required this.fraction,
+    required this.color,
+    required this.trackColor,
+  });
+
+  final double fraction;
+  final Color color;
+  final Color trackColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2;
+    canvas.drawCircle(center, radius, Paint()..color = trackColor);
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      fraction.clamp(0.0, 1.0) * 2 * math.pi,
+      true,
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CountdownPainter old) =>
+      old.fraction != fraction ||
+      old.color != color ||
+      old.trackColor != trackColor;
 }
