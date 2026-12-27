@@ -79,6 +79,7 @@ class _EntriesPageState extends State<EntriesPage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 66, 16, 120),
                 children: [
+                  TextField(
                     onChanged: (value) => setState(() => _query = value),
                     style: const TextStyle(fontSize: 14),
                     decoration: InputDecoration(
