@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Site favicon for an entry, fetched once from the site itself and
-/// cached on disk (app support / favicons / <domain>), so it never
+/// cached on disk (app support / favicons per domain), so it never
 /// re-downloads on later launches. Falls back to the initial tile
 /// while loading, offline, or when the site has no usable icon.
 class EntryIcon extends StatefulWidget {
