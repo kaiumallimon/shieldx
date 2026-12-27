@@ -66,7 +66,12 @@ class _ModalSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Flexible(child: child),
+            Flexible(
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: child,
+              ),
+            ),
           ],
         ),
       ),
