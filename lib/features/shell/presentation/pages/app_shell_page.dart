@@ -18,9 +18,9 @@ class _AppShellPageState extends State<AppShellPage> {
 
   static const _destinations = [
     (
-      icon: FluentIcons.shield_24_regular,
-      selectedIcon: FluentIcons.shield_24_filled,
-      label: 'Vault',
+      icon: FluentIcons.home_24_regular,
+      selectedIcon: FluentIcons.home_24_filled,
+      label: 'Home',
     ),
     (
       icon: FluentIcons.wand_24_regular,
