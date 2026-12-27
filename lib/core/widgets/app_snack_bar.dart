@@ -22,14 +22,19 @@ void showAppSnackBar(
   ScaffoldMessengerState? messenger,
   AppSnackBarType type = AppSnackBarType.info,
 }) {
-  final ctx =
-      rootNavigatorKey.currentContext ??
-      ((context?.mounted ?? false) ? context : messenger?.context);
-  if (ctx == null) return;
   _dismissActive?.call();
   _removeActive();
 
-  final overlay = Overlay.maybeOf(ctx, rootOverlay: true);
+  // The root navigator state owns the topmost overlay; its context
+  // sits above that overlay, so go through the state, not context.
+  final fallbackContext = (context?.mounted ?? false)
+      ? context
+      : messenger?.context;
+  final overlay =
+      rootNavigatorKey.currentState?.overlay ??
+      (fallbackContext == null
+          ? null
+          : Overlay.maybeOf(fallbackContext, rootOverlay: true));
   if (overlay == null) return;
 
   late OverlayEntry entry;
