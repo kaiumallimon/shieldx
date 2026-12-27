@@ -96,6 +96,11 @@ class _AppShellPageState extends State<AppShellPage> {
           selectedIndex: widget.navigationShell.currentIndex,
           onDestinationSelected: _onDestinationSelected,
           collapsed: collapsed,
+          style: CollapsibleFloatingNavStyle(
+            showFadeGradient: true,
+            fadeHeight: 40,
+            fadeColor: theme.scaffoldBackgroundColor,
+          ),
           onExpand: _navController.expand,
           items: [
             for (final destination in _destinations)
