@@ -52,15 +52,12 @@ class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
     final clearSeconds = context.read<SettingsCubit>().state.clipboardSeconds;
     await Clipboard.setData(ClipboardData(text: password));
     _clipboardTimer?.cancel();
-    _clipboardTimer = Timer(
-      Duration(seconds: clearSeconds),
-      () async {
-        final data = await Clipboard.getData(Clipboard.kTextPlain);
-        if (data?.text == password) {
-          await Clipboard.setData(const ClipboardData(text: ''));
-        }
-      },
-    );
+    _clipboardTimer = Timer(Duration(seconds: clearSeconds), () async {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      if (data?.text == password) {
+        await Clipboard.setData(const ClipboardData(text: ''));
+      }
+    });
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(

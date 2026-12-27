@@ -70,7 +70,12 @@ class _EntriesPageState extends State<EntriesPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 90, 16, 120),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  MediaQuery.paddingOf(context).top + 90,
+                  16,
+                  120,
+                ),
                 children: [
                   VaultHero(
                     entryCount: allEntries.length,
