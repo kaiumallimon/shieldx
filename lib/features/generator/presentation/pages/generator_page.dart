@@ -131,6 +131,9 @@ class _GeneratorPageState extends State<GeneratorPage> {
                             backgroundColor: theme.colorScheme.primary
                                 .withValues(alpha: 0.12),
                             foregroundColor: theme.colorScheme.primary,
+                            overlayColor: theme.colorScheme.primary.withValues(
+                              alpha: 0.06,
+                            ),
                           ),
                           icon: const Icon(
                             FluentIcons.arrow_clockwise_24_regular,
