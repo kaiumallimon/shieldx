@@ -98,7 +98,7 @@ class _AppShellPageState extends State<AppShellPage> {
           collapsed: collapsed,
           style: CollapsibleFloatingNavStyle(
             showFadeGradient: true,
-            fadeHeight: 5,
+            fadeHeight: 10,
             fadeColor: theme.scaffoldBackgroundColor,
           ),
           onExpand: _navController.expand,
