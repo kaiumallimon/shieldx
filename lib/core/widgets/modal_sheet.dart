@@ -59,6 +59,7 @@ class _ModalSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
             ),
+            const SizedBox(height: 14),
             Flexible(child: child),
           ],
         ),
