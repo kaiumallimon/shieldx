@@ -8,26 +8,20 @@ class SettingsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Settings')),
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              FluentIcons.settings_24_regular,
-              size: 48,
-              color: Theme.of(context).colorScheme.onSurface
-                  .withValues(alpha: 0.35),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Settings coming soon.',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface
-                    .withValues(alpha: 0.55),
-              ),
-            ),
-          ],
+      extendBodyBehindAppBar: true,
+      appBar: const AppTopBar(title: 'Settings'),
+      body: ListView.separated(
+        padding: const EdgeInsets.fromLTRB(16, 70, 16, 120),
+        itemCount: 30,
+        separatorBuilder: (_, _) => const SizedBox(height: 10),
+        itemBuilder: (context, index) => ListTile(
+          tileColor: Theme.of(context).colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          leading: const Icon(FluentIcons.settings_24_regular),
+          title: Text('Settings placeholder ${index + 1}'),
+          subtitle: const Text('Scroll to test the bottom navigation bar'),
         ),
       ),
     );
