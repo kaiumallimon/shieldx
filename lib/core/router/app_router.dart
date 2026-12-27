@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:shieldx/core/widgets/app_snack_bar.dart';
 import 'package:shieldx/features/generator/presentation/pages/generator_page.dart';
 import 'package:shieldx/features/settings/presentation/pages/settings_page.dart';
 import 'package:shieldx/features/totp/presentation/pages/totp_page.dart';
@@ -16,6 +17,7 @@ abstract final class AppRoutes {
 
 GoRouter createAppRouter() {
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutes.gate,
     routes: [
       GoRoute(

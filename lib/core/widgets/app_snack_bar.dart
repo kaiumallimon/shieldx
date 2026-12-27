@@ -5,6 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 enum AppSnackBarType { success, error, info }
 
+/// Root navigator, wired into the router so the toast can always
+/// reach the topmost overlay even from modal sheets or after an
+/// awaited flow whose context is gone.
+final rootNavigatorKey = GlobalKey<NavigatorState>();
+
 OverlayEntry? _activeEntry;
 VoidCallback? _dismissActive;
 
@@ -17,8 +22,10 @@ void showAppSnackBar(
   ScaffoldMessengerState? messenger,
   AppSnackBarType type = AppSnackBarType.info,
 }) {
-  final ctx = context ?? messenger?.context;
-  if (ctx == null || !ctx.mounted) return;
+  final ctx =
+      rootNavigatorKey.currentContext ??
+      ((context?.mounted ?? false) ? context : messenger?.context);
+  if (ctx == null) return;
   _dismissActive?.call();
   _removeActive();
 
