@@ -82,7 +82,9 @@ class VaultBloc extends Bloc<VaultEvent, VaultState> {
     Emitter<VaultState> emit,
   ) async {
     await _repository.lockVault();
-    emit(const VaultLocked(exists: true));
+    // Re-check instead of assuming: after account deletion the vault
+    // file is gone and the gate must offer create/restore again.
+    emit(VaultLocked(exists: await _repository.vaultExists()));
   }
 
   Future<void> _onEntryAdded(
