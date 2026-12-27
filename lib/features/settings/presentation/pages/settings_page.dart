@@ -371,11 +371,13 @@ class _SwitchRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.onChanged,
+    this.busy = false,
   });
 
   final IconData icon;
   final String label;
   final bool value;
+  final bool busy;
   final ValueChanged<bool> onChanged;
 
   @override
@@ -388,7 +390,19 @@ class _SwitchRow extends StatelessWidget {
           Icon(icon, size: 20, color: theme.colorScheme.primary),
           const SizedBox(width: 14),
           Expanded(child: Text(label, style: const TextStyle(fontSize: 15))),
-          CupertinoSwitch(value: value, onChanged: onChanged),
+          if (busy)
+            const SizedBox(
+              width: 51,
+              child: Center(
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            )
+          else
+            CupertinoSwitch(value: value, onChanged: onChanged),
         ],
       ),
     );
@@ -782,6 +796,7 @@ class _BiometricRow extends StatefulWidget {
 class _BiometricRowState extends State<_BiometricRow> {
   bool? _supported = BiometricUnlock.cachedTypes?.isNotEmpty;
   bool _enabled = BiometricUnlock.cachedEnabled ?? false;
+  bool _busy = false;
   String _label = () {
     final types = BiometricUnlock.cachedTypes;
     if (types == null || types.isEmpty) return 'Biometric unlock';
@@ -820,6 +835,15 @@ class _BiometricRowState extends State<_BiometricRow> {
       builder: (_) => const _ConfirmPasswordSheet(),
     );
     if (password == null || !mounted) return;
+    // Prompt first: verifying the master password runs Argon2 and takes
+    // seconds, which made the fingerprint prompt feel delayed.
+    final confirmed = await BiometricUnlock.confirmEnable();
+    if (!mounted) return;
+    if (!confirmed) {
+      showAppSnackBar(context, 'Biometric check cancelled.');
+      return;
+    }
+    setState(() => _busy = true);
     final dir = await getApplicationSupportDirectory();
     try {
       await rust.unlockVault(
@@ -828,18 +852,18 @@ class _BiometricRowState extends State<_BiometricRow> {
       );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context);
+        setState(() => _busy = false);
         showAppSnackBar(context, 'Wrong master password.');
       }
       return;
     }
-    final ok = await BiometricUnlock.enable(password);
+    await BiometricUnlock.store(password);
     if (!mounted) return;
-    setState(() => _enabled = ok);
-    showAppSnackBar(
-      context,
-      ok ? 'Biometric unlock enabled.' : 'Biometric check cancelled.',
-    );
+    setState(() {
+      _busy = false;
+      _enabled = true;
+    });
+    showAppSnackBar(context, 'Biometric unlock enabled.');
   }
 
   @override
@@ -849,7 +873,8 @@ class _BiometricRowState extends State<_BiometricRow> {
       icon: FluentIcons.fingerprint_24_regular,
       label: _label,
       value: _enabled,
-      onChanged: _supported == null ? (_) {} : _toggle,
+      busy: _busy,
+      onChanged: _supported == null || _busy ? (_) {} : _toggle,
     );
   }
 }

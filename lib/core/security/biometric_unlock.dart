@@ -63,13 +63,20 @@ abstract final class BiometricUnlock {
     }
   }
 
-  /// Stores [masterPassword] after a successful biometric check.
-  static Future<bool> enable(String masterPassword) async {
-    if (!await _authenticate('Confirm to enable biometric unlock')) {
-      return false;
-    }
+  /// Shows the biometric prompt. Split from [store] so setup can prompt
+  /// immediately, before the slow master-password verification.
+  static Future<bool> confirmEnable() =>
+      _authenticate('Confirm to enable biometric unlock');
+
+  static Future<void> store(String masterPassword) async {
     await _storage.write(key: _key, value: masterPassword);
     _cachedEnabled = true;
+  }
+
+  /// Stores [masterPassword] after a successful biometric check.
+  static Future<bool> enable(String masterPassword) async {
+    if (!await confirmEnable()) return false;
+    await store(masterPassword);
     return true;
   }
 
