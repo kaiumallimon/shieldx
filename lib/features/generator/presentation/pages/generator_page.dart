@@ -494,8 +494,12 @@ class _GeneratorPageState extends State<GeneratorPage> {
             const Spacer(),
             for (final sep in ['-', '_', '.', ' '])
               Padding(
-                padding: const EdgeInsets.only(left: 8),
+                padding: const EdgeInsets.only(left: 6),
                 child: ChoiceChip(
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 6),
+                  padding: EdgeInsets.zero,
                   label: Text(sep == ' ' ? 'space' : sep),
                   selected: _separator == sep,
                   onSelected: (_) {
