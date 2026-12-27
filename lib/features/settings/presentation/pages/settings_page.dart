@@ -139,6 +139,7 @@ class SettingsPage extends StatelessWidget {
                     value: '0.1.0',
                     onTap: () => showModalSheet<void>(
                       context: context,
+                      headerBuilder: (_) => const _AboutHeader(),
                       builder: (_) => const _AboutSheet(),
                     ),
                   ),
@@ -212,10 +213,7 @@ class SettingsPage extends StatelessWidget {
       // succeeded alone is rolled back on failure.
       final results = await Future.wait<bool>([
         SyncService.instance
-            .changeAuthKey(
-              currentPassword: result.$1,
-              newPassword: result.$2,
-            )
+            .changeAuthKey(currentPassword: result.$1, newPassword: result.$2)
             .then((value) {
               syncUpdated = value;
               return true;
@@ -749,8 +747,7 @@ class _PickerSheet extends StatelessWidget {
                     for (var i = 0; i < options.length; i++) ...[
                       if (i > 0) const Divider(height: 1, indent: 18),
                       InkWell(
-                        onTap: () =>
-                            Navigator.of(context).pop(options[i].$1),
+                        onTap: () => Navigator.of(context).pop(options[i].$1),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 18,
@@ -1122,11 +1119,7 @@ class _AboutSheet extends StatelessWidget {
                 color: const Color(0xFF007AFF).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(
-                icon,
-                size: 20,
-                color: Color(0xFF007AFF),
-              ),
+              child: Icon(icon, size: 20, color: Color(0xFF007AFF)),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -1154,34 +1147,11 @@ class _AboutSheet extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
+      padding: const EdgeInsets.fromLTRB(24, 4, 24, 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'About ShieldX',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              IconButton(
-                tooltip: 'Close',
-                onPressed: () => Navigator.of(context).pop(),
-                style: IconButton.styleFrom(
-                  backgroundColor: theme.colorScheme.onSurface.withValues(
-                    alpha: 0.08,
-                  ),
-                ),
-                icon: const Icon(FluentIcons.dismiss_24_regular, size: 18),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
           Center(
             child: Container(
               width: 72,
@@ -1245,6 +1215,40 @@ class _AboutSheet extends StatelessWidget {
             'Built-in authenticator',
             'One-time codes live beside your passwords, with QR '
                 'scanning to add them.',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AboutHeader extends StatelessWidget {
+  const _AboutHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'About ShieldX',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Close',
+            onPressed: () => Navigator.of(context).pop(),
+            style: IconButton.styleFrom(
+              backgroundColor: theme.colorScheme.onSurface.withValues(
+                alpha: 0.08,
+              ),
+            ),
+            icon: const Icon(FluentIcons.dismiss_24_regular, size: 18),
           ),
         ],
       ),

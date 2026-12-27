@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 Future<T?> showModalSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
+  WidgetBuilder? headerBuilder,
 }) {
   return showModalBottomSheet<T>(
     context: context,
@@ -11,14 +12,20 @@ Future<T?> showModalSheet<T>({
     useSafeArea: true,
     backgroundColor: Colors.transparent,
     barrierColor: Colors.black.withValues(alpha: 0.45),
-    builder: (context) => _ModalSheet(child: builder(context)),
+    builder: (context) => _ModalSheet(
+      header: headerBuilder?.call(context),
+      child: builder(context),
+    ),
   );
 }
 
 class _ModalSheet extends StatelessWidget {
-  const _ModalSheet({required this.child});
+  const _ModalSheet({required this.child, this.header});
 
   final Widget child;
+
+  /// Pinned above the scrolling content, e.g. a title + close button.
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -70,6 +77,7 @@ class _ModalSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+            if (header != null) header!,
             Flexible(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
