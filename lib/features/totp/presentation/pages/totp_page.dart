@@ -5,6 +5,7 @@ import 'package:shieldx/core/widgets/app_top_bar.dart';
 import 'package:shieldx/features/totp/presentation/widgets/totp_code_view.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
+import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
 
 class TotpPage extends StatelessWidget {
   const TotpPage({super.key});
@@ -24,7 +25,16 @@ class TotpPage extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: const AppTopBar(title: 'Two-factor authentication'),
+      appBar: AppTopBar(
+        title: 'Two-factor authentication',
+        actions: [
+          AppTopBarAction(
+            icon: FluentIcons.add_24_regular,
+            tooltip: 'Add code',
+            onPressed: () => showAddEntrySheet(context),
+          ),
+        ],
+      ),
       body: BlocBuilder<VaultBloc, VaultState>(
         builder: (context, state) {
           final entries = state is VaultUnlocked
