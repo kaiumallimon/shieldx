@@ -152,7 +152,7 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
+    return Padding(
       padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
       child: Column(
         mainAxisSize: MainAxisSize.min,

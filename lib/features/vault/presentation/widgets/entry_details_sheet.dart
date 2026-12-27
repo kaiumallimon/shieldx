@@ -126,7 +126,7 @@ class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
             ? state.selectedEntry!
             : widget.entry;
 
-        return SingleChildScrollView(
+        return Padding(
           padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
