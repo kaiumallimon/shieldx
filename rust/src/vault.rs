@@ -100,6 +100,41 @@ impl UnlockedVault {
         serde_json::to_string_pretty(&vault_file)
             .map_err(|_| VaultError::SerializationFailed)
     }
+
+    pub(crate) fn change_master_password(
+        &mut self,
+        current_password: &str,
+        new_password: &str,
+    ) -> Result<(), VaultError> {
+        if new_password.is_empty() {
+            return Err(VaultError::InvalidVault);
+        }
+        // Verify the current password unwraps the same vault key.
+        let salt = decode_exact::<SALT_LEN>(&self.kdf.salt)?;
+        let current_key = derive_master_key(current_password, &salt, &self.kdf)?;
+        let nonce = decode_exact::<NONCE_LEN>(&self.wrapped_key_nonce)?;
+        let wrapped = decode(&self.wrapped_key)?;
+        let unwrapped = decrypt(&current_key, &nonce, &wrapped, WRAPPED_KEY_AAD)?;
+        if unwrapped.as_slice() != &self.vault_key[..] {
+            return Err(VaultError::UnlockFailed);
+        }
+        // Fresh salt, re-wrap the same vault key.
+        let mut new_salt = [0u8; SALT_LEN];
+        fill_random(&mut new_salt)?;
+        let kdf = KdfParams {
+            salt: STANDARD.encode(new_salt),
+            m_cost_kib: ARGON_M_COST_KIB,
+            t_cost: ARGON_T_COST,
+            p_cost: ARGON_P_COST,
+        };
+        let new_key = derive_master_key(new_password, &new_salt, &kdf)?;
+        let (wrapped_nonce, wrapped_key) =
+            encrypt(&new_key, &self.vault_key[..], WRAPPED_KEY_AAD)?;
+        self.kdf = kdf;
+        self.wrapped_key_nonce = STANDARD.encode(wrapped_nonce);
+        self.wrapped_key = STANDARD.encode(wrapped_key);
+        Ok(())
+    }
 }
 
 pub(crate) fn create_vault(

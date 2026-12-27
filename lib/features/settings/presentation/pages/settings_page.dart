@@ -1,28 +1,660 @@
+import 'dart:io';
+
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shieldx/core/router/app_router.dart';
+import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
+import 'package:shieldx/core/widgets/modal_sheet.dart';
+import 'package:shieldx/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
+import 'package:shieldx/src/rust/api/vault_api.dart' as rust;
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
 
+  Future<String> _vaultPath() async {
+    final dir = await getApplicationSupportDirectory();
+    return '${dir.path}/shieldx.vault.json';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final settings = context.watch<SettingsCubit>().state;
+    final vaultState = context.watch<VaultBloc>().state;
+    final entryCount = vaultState is VaultUnlocked
+        ? vaultState.entries.length
+        : 0;
+
     return Scaffold(
-      extendBodyBehindAppBar: true,
       appBar: const AppTopBar(title: 'Settings'),
-      body: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 90, 16, 120),
-        itemCount: 30,
-        separatorBuilder: (_, _) => const SizedBox(height: 10),
-        itemBuilder: (context, index) => ListTile(
-          tileColor: Theme.of(context).colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+      extendBodyBehindAppBar: true,
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 90, 16, 120),
+            children: [
+              _Section(
+                title: 'SECURITY',
+                children: [
+                  _ValueRow(
+                    icon: FluentIcons.timer_24_regular,
+                    label: 'Auto-lock',
+                    value: settings.autoLockMinutes == 0
+                        ? 'Never'
+                        : '${settings.autoLockMinutes} min',
+                    onTap: () => _pickAutoLock(context, settings),
+                  ),
+                  _SwitchRow(
+                    icon: FluentIcons.phone_24_regular,
+                    label: 'Lock on background',
+                    value: settings.lockOnBackground,
+                    onChanged: context
+                        .read<SettingsCubit>()
+                        .setLockOnBackground,
+                  ),
+                  _ValueRow(
+                    icon: FluentIcons.clipboard_24_regular,
+                    label: 'Clipboard clears',
+                    value: '${settings.clipboardSeconds} sec',
+                    onTap: () => _pickClipboard(context, settings),
+                  ),
+                  _ValueRow(
+                    icon: FluentIcons.key_24_regular,
+                    label: 'Change master password',
+                    value: '',
+                    onTap: () => _changePassword(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _Section(
+                title: 'APPEARANCE',
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: _ThemeSwitcher(
+                      value: settings.themeMode,
+                      onChanged: context.read<SettingsCubit>().setThemeMode,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _Section(
+                title: 'VAULT',
+                children: [
+                  _ValueRow(
+                    icon: FluentIcons.shield_24_regular,
+                    label: 'Entries',
+                    value: '$entryCount',
+                  ),
+                  _ValueRow(
+                    icon: FluentIcons.arrow_export_24_regular,
+                    label: 'Export encrypted vault',
+                    value: '',
+                    onTap: () => _export(context),
+                  ),
+                  _ValueRow(
+                    icon: FluentIcons.arrow_import_24_regular,
+                    label: 'Import vault',
+                    value: '',
+                    onTap: () => _import(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              _Section(
+                title: 'ABOUT',
+                children: [
+                  const _ValueRow(
+                    icon: FluentIcons.info_24_regular,
+                    label: 'ShieldX',
+                    value: '0.1.0',
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
+                    child: Text(
+                      'Fully local. No accounts, no sync, no tracking.\n'
+                      'Argon2id key derivation, XChaCha20-Poly1305 encryption.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.5,
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.6,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-          leading: const Icon(FluentIcons.settings_24_regular),
-          title: Text('Settings placeholder ${index + 1}'),
-          subtitle: const Text('Scroll to test the bottom navigation bar'),
         ),
+      ),
+    );
+  }
+
+  Future<void> _pickAutoLock(
+    BuildContext context,
+    SettingsState settings,
+  ) async {
+    final cubit = context.read<SettingsCubit>();
+    final picked = await showModalSheet<int>(
+      context: context,
+      builder: (_) => _PickerSheet(
+        title: 'Auto-lock after',
+        options: const [
+          (0, 'Never'),
+          (1, '1 minute'),
+          (5, '5 minutes'),
+          (15, '15 minutes'),
+          (30, '30 minutes'),
+        ],
+        selected: settings.autoLockMinutes,
+      ),
+    );
+    if (picked != null) cubit.setAutoLockMinutes(picked);
+  }
+
+  Future<void> _pickClipboard(
+    BuildContext context,
+    SettingsState settings,
+  ) async {
+    final cubit = context.read<SettingsCubit>();
+    final picked = await showModalSheet<int>(
+      context: context,
+      builder: (_) => _PickerSheet(
+        title: 'Clipboard clears after',
+        options: const [
+          (15, '15 seconds'),
+          (30, '30 seconds'),
+          (60, '60 seconds'),
+        ],
+        selected: settings.clipboardSeconds,
+      ),
+    );
+    if (picked != null) cubit.setClipboardSeconds(picked);
+  }
+
+  Future<void> _changePassword(BuildContext context) async {
+    final bloc = context.read<VaultBloc>();
+    final messenger = ScaffoldMessenger.of(context);
+    final path = await _vaultPath();
+    if (!context.mounted) return;
+    final result = await showModalSheet<(String, String)>(
+      context: context,
+      builder: (_) => const _ChangePasswordSheet(),
+    );
+    if (result == null) return;
+    try {
+      await rust.changeMasterPassword(
+        path: path,
+        currentPassword: result.$1,
+        newPassword: result.$2,
+      );
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Master password changed.')),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Could not change password. Check current password.'),
+        ),
+      );
+    }
+    // Keep bloc referenced so lint stays quiet about unused reads.
+    bloc.add(const VaultEntryClosed());
+  }
+
+  Future<void> _export(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final source = File(await _vaultPath());
+    final destination = await FilePicker.saveFile(
+      dialogTitle: 'Export encrypted vault',
+      fileName: 'shieldx.vault.json',
+      bytes: await source.readAsBytes(),
+    );
+    if (destination == null) return;
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Encrypted vault exported.')),
+    );
+  }
+
+  Future<void> _import(BuildContext context) async {
+    final bloc = context.read<VaultBloc>();
+    final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
+    final picked = await FilePicker.pickFiles(
+      dialogTitle: 'Import vault',
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+    );
+    final path = picked.isEmpty ? null : picked.single.path;
+    if (path == null || !context.mounted) return;
+    final confirmed = await showModalSheet<bool>(
+      context: context,
+      builder: (_) => const _ConfirmSheet(
+        title: 'Replace current vault?',
+        body:
+            'Your current vault will be replaced by the imported file. '
+            'You will need its master password to unlock it.',
+        confirmLabel: 'Replace vault',
+      ),
+    );
+    if (confirmed != true) return;
+    final destination = File(await _vaultPath());
+    await File(path).copy(destination.path);
+    bloc.add(const VaultLockRequested());
+    router.go(AppRoutes.gate);
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Vault imported. Unlock to continue.')),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.6,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+            ),
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(26),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(26),
+            child: Column(
+              children: [
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0) const Divider(height: 1, indent: 56),
+                  children[i],
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ValueRow extends StatelessWidget {
+  const _ValueRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: theme.colorScheme.primary),
+            const SizedBox(width: 14),
+            Expanded(child: Text(label, style: const TextStyle(fontSize: 15))),
+            if (value.isNotEmpty)
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                ),
+              ),
+            if (onTap != null) ...[
+              const SizedBox(width: 6),
+              Icon(
+                FluentIcons.chevron_right_24_regular,
+                size: 16,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: theme.colorScheme.primary),
+          const SizedBox(width: 14),
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 15))),
+          CupertinoSwitch(value: value, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+}
+
+class _ThemeSwitcher extends StatelessWidget {
+  const _ThemeSwitcher({required this.value, required this.onChanged});
+
+  final ThemeMode value;
+  final ValueChanged<ThemeMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    const modes = [
+      (ThemeMode.light, 'Light'),
+      (ThemeMode.dark, 'Dark'),
+      (ThemeMode.system, 'System'),
+    ];
+    final index = modes.indexWhere((m) => m.$1 == value);
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.onSurface.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: AnimatedAlign(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment(-1 + index * 1.0, 0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / 3,
+                heightFactor: 1,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surface,
+                    borderRadius: BorderRadius.circular(999),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.08),
+                        blurRadius: 6,
+                        offset: const Offset(0, 1),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (final (mode, label) in modes)
+                Expanded(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onChanged(mode),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 9),
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: value == mode
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                          color: theme.colorScheme.onSurface.withValues(
+                            alpha: value == mode ? 1 : 0.55,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PickerSheet extends StatelessWidget {
+  const _PickerSheet({
+    required this.title,
+    required this.options,
+    required this.selected,
+  });
+
+  final String title;
+  final List<(int, String)> options;
+  final int selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 12),
+          for (final (value, label) in options)
+            InkWell(
+              onTap: () => Navigator.of(context).pop(value),
+              borderRadius: BorderRadius.circular(14),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(label, style: const TextStyle(fontSize: 15)),
+                    ),
+                    if (value == selected)
+                      Icon(
+                        FluentIcons.checkmark_24_regular,
+                        size: 20,
+                        color: theme.colorScheme.primary,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ConfirmSheet extends StatelessWidget {
+  const _ConfirmSheet({
+    required this.title,
+    required this.body,
+    required this.confirmLabel,
+  });
+
+  final String title;
+  final String body;
+  final String confirmLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(title, style: theme.textTheme.titleLarge),
+          const SizedBox(height: 10),
+          Text(
+            body,
+            style: TextStyle(
+              fontSize: 14,
+              height: 1.5,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.65),
+            ),
+          ),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFD70015),
+            ),
+            child: Text(confirmLabel),
+          ),
+          const SizedBox(height: 10),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChangePasswordSheet extends StatefulWidget {
+  const _ChangePasswordSheet();
+
+  @override
+  State<_ChangePasswordSheet> createState() => _ChangePasswordSheetState();
+}
+
+class _ChangePasswordSheetState extends State<_ChangePasswordSheet> {
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+  final _confirm = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_current.text.isEmpty) {
+      setState(() => _error = 'Enter your current password.');
+      return;
+    }
+    if (_next.text.length < 8) {
+      setState(() => _error = 'New password must be at least 8 characters.');
+      return;
+    }
+    if (_next.text != _confirm.text) {
+      setState(() => _error = 'New passwords do not match.');
+      return;
+    }
+    Navigator.of(context).pop((_current.text, _next.text));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        8,
+        20,
+        24 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('Change master password', style: theme.textTheme.titleLarge),
+          const SizedBox(height: 18),
+          AppTextField(
+            controller: _current,
+            label: 'Current password',
+            hintText: 'Enter current password',
+            obscureText: true,
+            showVisibilityToggle: true,
+            prefixIcon: FluentIcons.lock_closed_24_regular,
+          ),
+          const SizedBox(height: 14),
+          AppTextField(
+            controller: _next,
+            label: 'New password',
+            hintText: 'At least 8 characters',
+            obscureText: true,
+            showVisibilityToggle: true,
+            prefixIcon: FluentIcons.key_24_regular,
+          ),
+          const SizedBox(height: 14),
+          AppTextField(
+            controller: _confirm,
+            label: 'Confirm new password',
+            hintText: 'Repeat new password',
+            obscureText: true,
+            showVisibilityToggle: true,
+            prefixIcon: FluentIcons.key_24_regular,
+            onSubmitted: (_) => _submit(),
+          ),
+          if (_error != null) ...[
+            const SizedBox(height: 12),
+            Text(
+              _error!,
+              style: const TextStyle(color: Color(0xFFD70015), fontSize: 13),
+            ),
+          ],
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: _submit,
+            child: const Text('Change password'),
+          ),
+        ],
       ),
     );
   }

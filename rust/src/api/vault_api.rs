@@ -244,3 +244,17 @@ fn now_seconds() -> i64 {
         .map(|duration| duration.as_secs() as i64)
         .unwrap_or(0)
 }
+
+pub fn change_master_password(
+    path: String,
+    current_password: String,
+    new_password: String,
+) -> Result<(), String> {
+    let mut guard = SESSION.lock().map_err(|_| "session poisoned".to_string())?;
+    let session = guard.as_mut().ok_or("vault is locked")?;
+    session
+        .change_master_password(&current_password, &new_password)
+        .map_err(|e| e.to_string())?;
+    let json = session.save().map_err(|e| e.to_string())?;
+    write_vault_file(&path, &json)
+}

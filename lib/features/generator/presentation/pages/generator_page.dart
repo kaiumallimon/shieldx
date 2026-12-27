@@ -10,6 +10,7 @@ import 'package:shieldx/features/generator/presentation/widgets/password_strengt
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
 import 'package:shieldx/src/rust/api/generator_api.dart';
+import 'package:shieldx/features/settings/presentation/cubit/settings_cubit.dart';
 
 enum _Mode { password, passphrase, pin }
 
@@ -112,16 +113,22 @@ class _GeneratorPageState extends State<GeneratorPage> {
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Password copied. Clipboard clears in 30 seconds.'),
+      SnackBar(
+        content: Text(
+          'Password copied. Clipboard clears in '
+          '${context.read<SettingsCubit>().state.clipboardSeconds} seconds.',
+        ),
       ),
     );
-    Future.delayed(const Duration(seconds: 30), () async {
-      final data = await Clipboard.getData(Clipboard.kTextPlain);
-      if (data?.text == value) {
-        await Clipboard.setData(const ClipboardData(text: ''));
-      }
-    });
+    Future.delayed(
+      Duration(seconds: context.read<SettingsCubit>().state.clipboardSeconds),
+      () async {
+        final data = await Clipboard.getData(Clipboard.kTextPlain);
+        if (data?.text == value) {
+          await Clipboard.setData(const ClipboardData(text: ''));
+        }
+      },
+    );
   }
 
   @override
@@ -157,10 +164,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
                         child: AnimatedAlign(
                           duration: const Duration(milliseconds: 300),
                           curve: Curves.easeOutCubic,
-                          alignment: Alignment(
-                            -1 + _mode.index * 1.0,
-                            0,
-                          ),
+                          alignment: Alignment(-1 + _mode.index * 1.0, 0),
                           child: FractionallySizedBox(
                             widthFactor: 1 / 3,
                             heightFactor: 1,
@@ -196,8 +200,9 @@ class _GeneratorPageState extends State<GeneratorPage> {
                                   _regenerate();
                                 },
                                 child: Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 9),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 9,
+                                  ),
                                   child: Text(
                                     label,
                                     textAlign: TextAlign.center,

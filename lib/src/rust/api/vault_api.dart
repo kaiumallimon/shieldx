@@ -76,6 +76,16 @@ Future<EntryDetails> updateEntry({
 Future<void> deleteEntry({required String path, required String id}) =>
     RustLib.instance.api.crateApiVaultApiDeleteEntry(path: path, id: id);
 
+Future<void> changeMasterPassword({
+  required String path,
+  required String currentPassword,
+  required String newPassword,
+}) => RustLib.instance.api.crateApiVaultApiChangeMasterPassword(
+  path: path,
+  currentPassword: currentPassword,
+  newPassword: newPassword,
+);
+
 class EntryDetails {
   final String id;
   final String title;

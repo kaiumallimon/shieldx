@@ -9,6 +9,7 @@ import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
+import 'package:shieldx/features/settings/presentation/cubit/settings_cubit.dart';
 
 Future<void> showEntryDetailsSheet(
   BuildContext context,
@@ -48,18 +49,25 @@ class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
   }
 
   Future<void> _copyPassword(String password) async {
+    final clearSeconds = context.read<SettingsCubit>().state.clipboardSeconds;
     await Clipboard.setData(ClipboardData(text: password));
     _clipboardTimer?.cancel();
-    _clipboardTimer = Timer(const Duration(seconds: 30), () async {
-      final data = await Clipboard.getData(Clipboard.kTextPlain);
-      if (data?.text == password) {
-        await Clipboard.setData(const ClipboardData(text: ''));
-      }
-    });
+    _clipboardTimer = Timer(
+      Duration(seconds: clearSeconds),
+      () async {
+        final data = await Clipboard.getData(Clipboard.kTextPlain);
+        if (data?.text == password) {
+          await Clipboard.setData(const ClipboardData(text: ''));
+        }
+      },
+    );
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Password copied. Clipboard clears in 30 seconds.'),
+      SnackBar(
+        content: Text(
+          'Password copied. Clipboard clears in '
+          '$clearSeconds seconds.',
+        ),
       ),
     );
   }
