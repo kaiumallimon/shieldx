@@ -80,11 +80,6 @@ class _EntriesPageState extends State<EntriesPage> {
                 padding: const EdgeInsets.fromLTRB(16, 66, 16, 120),
                 children: [
                   Text(
-                    'Your vault',
-                    style: Theme.of(context).textTheme.displaySmall,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
                     allEntries.length == 1
                         ? '1 entry · Locked with Argon2id'
                         : '${allEntries.length} entries · Locked with Argon2id',
