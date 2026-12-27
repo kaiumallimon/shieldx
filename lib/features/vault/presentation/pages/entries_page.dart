@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
-import 'package:shieldx/features/vault/presentation/widgets/add_entry_dialog.dart';
-import 'package:shieldx/features/vault/presentation/widgets/entry_details_dialog.dart';
+import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
+import 'package:shieldx/features/vault/presentation/widgets/entry_details_sheet.dart';
 import 'package:shieldx/features/vault/presentation/widgets/entry_tile.dart';
 
 class EntriesPage extends StatelessWidget {
@@ -20,7 +20,7 @@ class EntriesPage extends StatelessWidget {
           return;
         }
         if (state is VaultUnlocked && state.selectedEntry != null) {
-          showEntryDetailsDialog(context, state.selectedEntry!);
+          showEntryDetailsSheet(context, state.selectedEntry!);
         }
       },
       builder: (context, state) {
@@ -38,7 +38,7 @@ class EntriesPage extends StatelessWidget {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => showAddEntryDialog(context),
+            onPressed: () => showAddEntrySheet(context),
             icon: const Icon(Icons.add),
             label: const Text('Add entry'),
           ),
