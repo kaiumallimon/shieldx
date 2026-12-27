@@ -1,0 +1,338 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shieldx/core/router/app_router.dart';
+import 'package:shieldx/core/widgets/app_snack_bar.dart';
+import 'package:shieldx/core/widgets/app_text_field.dart';
+import 'package:shieldx/core/widgets/modal_sheet.dart';
+import 'package:shieldx/features/sync/data/sync_service.dart';
+import 'package:shieldx/features/sync/presentation/widgets/sync_password_sheet.dart';
+import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
+
+/// Settings section for optional encrypted sync, styled like the other
+/// settings sections (radius-26 surface card, 18px row padding).
+class SyncSection extends StatefulWidget {
+  const SyncSection({super.key});
+
+  @override
+  State<SyncSection> createState() => _SyncSectionState();
+}
+
+class _SyncSectionState extends State<SyncSection> {
+  final _emailController = TextEditingController();
+  SyncAccount? _account;
+  bool _loaded = false;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final account = await SyncService.instance.account();
+    if (!mounted) return;
+    setState(() {
+      _account = account;
+      _loaded = true;
+    });
+  }
+
+  Future<void> _authenticate({required bool register}) async {
+    final email = _emailController.text.trim();
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
+      showAppSnackBar(context, 'Enter a valid email address.');
+      return;
+    }
+    final password = await showModalSheet<String>(
+      context: context,
+      builder: (_) => SyncPasswordSheet(
+        title: register ? 'Create sync account' : 'Sign in to sync',
+        body:
+            'Use your master password. It never leaves this device; '
+            'only your encrypted vault is uploaded.',
+        actionLabel: register ? 'Create account' : 'Sign in',
+      ),
+    );
+    if (password == null || password.isEmpty || !mounted) return;
+    await _run(() async {
+      final outcome = register
+          ? await SyncService.instance.register(email, password)
+          : await SyncService.instance.signIn(email, password);
+      return outcome;
+    }, successMessage: register ? 'Sync account created.' : 'Signed in.');
+  }
+
+  Future<void> _syncNow() async {
+    await _run(
+      () => SyncService.instance.syncNow(),
+      successMessage: 'Vault synced.',
+    );
+  }
+
+  Future<void> _signOut() async {
+    await SyncService.instance.signOut();
+    if (!mounted) return;
+    setState(() => _account = null);
+    showAppSnackBar(context, 'Signed out of sync.');
+  }
+
+  Future<void> _run(
+    Future<SyncOutcome> Function() action, {
+    required String successMessage,
+  }) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final bloc = context.read<VaultBloc>();
+    final router = GoRouter.of(context);
+    setState(() => _busy = true);
+    try {
+      final outcome = await action();
+      await _load();
+      if (!mounted) return;
+      if (outcome == SyncOutcome.pulledNeedsUnlock) {
+        bloc.add(const VaultLockRequested());
+        router.go(AppRoutes.gate);
+        showAppSnackBar(
+          null,
+          'Vault updated from another device. Unlock to continue.',
+          messenger: messenger,
+        );
+      } else {
+        if (outcome == SyncOutcome.pulled) {
+          bloc.add(const VaultEntriesReloadRequested());
+        }
+        showAppSnackBar(null, successMessage, messenger: messenger);
+      }
+    } on SyncException catch (error) {
+      showAppSnackBar(null, error.message, messenger: messenger);
+    } catch (_) {
+      showAppSnackBar(null, 'Sync failed. Try again.', messenger: messenger);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _lastSyncedLabel(DateTime? time) {
+    if (time == null) return 'Never';
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final hour = time.hour.toString().padLeft(2, '0');
+    final minute = time.minute.toString().padLeft(2, '0');
+    return '${time.day} ${months[time.month - 1]}, $hour:$minute';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            'SYNC',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.6,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
+            ),
+          ),
+        ),
+        Container(
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(26),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(26),
+            child: Material(
+              type: MaterialType.transparency,
+              child: !_loaded
+                  ? const Padding(
+                      padding: EdgeInsets.all(18),
+                      child: Center(
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    )
+                  : _account == null
+                  ? _signedOut(theme)
+                  : _signedIn(theme, _account!),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _signedOut(ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Back up your encrypted vault and restore it on a new '
+            'phone. The server only ever stores the encrypted file.',
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.5,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+            ),
+          ),
+          const SizedBox(height: 14),
+          AppTextField(
+            controller: _emailController,
+            label: 'Email',
+            hintText: 'you@example.com',
+            prefixIcon: FluentIcons.mail_24_regular,
+            keyboardType: TextInputType.emailAddress,
+            enabled: !_busy,
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _busy ? null : () => _authenticate(register: true),
+            child: _busy ? _spinner() : const Text('Create account'),
+          ),
+          const SizedBox(height: 10),
+          FilledButton(
+            onPressed: _busy ? null : () => _authenticate(register: false),
+            style: FilledButton.styleFrom(
+              backgroundColor: theme.colorScheme.primary.withValues(
+                alpha: 0.12,
+              ),
+              foregroundColor: theme.colorScheme.primary,
+              overlayColor: Colors.transparent,
+              shadowColor: Colors.transparent,
+              splashFactory: NoSplash.splashFactory,
+            ),
+            child: const Text('Sign in'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _signedIn(ThemeData theme, SyncAccount account) {
+    return Column(
+      children: [
+        _row(
+          theme,
+          icon: FluentIcons.mail_24_regular,
+          label: account.email,
+          value: '',
+        ),
+        const Divider(height: 1, indent: 56),
+        _row(
+          theme,
+          icon: FluentIcons.cloud_sync_24_regular,
+          label: 'Last synced',
+          value: _lastSyncedLabel(account.lastSyncedAt),
+        ),
+        const Divider(height: 1, indent: 56),
+        _row(
+          theme,
+          icon: FluentIcons.arrow_sync_24_regular,
+          label: 'Sync now',
+          value: '',
+          onTap: _busy ? null : _syncNow,
+          busy: _busy,
+        ),
+        const Divider(height: 1, indent: 56),
+        _row(
+          theme,
+          icon: FluentIcons.sign_out_24_regular,
+          label: 'Sign out',
+          value: '',
+          onTap: _busy ? null : _signOut,
+          destructive: true,
+        ),
+      ],
+    );
+  }
+
+  Widget _row(
+    ThemeData theme, {
+    required IconData icon,
+    required String label,
+    required String value,
+    VoidCallback? onTap,
+    bool busy = false,
+    bool destructive = false,
+  }) {
+    final color = destructive
+        ? const Color(0xFFD70015)
+        : theme.colorScheme.primary;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: color),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: destructive ? color : null,
+                ),
+              ),
+            ),
+            if (busy)
+              const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else if (value.isNotEmpty)
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+                ),
+              )
+            else if (onTap != null)
+              Icon(
+                FluentIcons.chevron_right_24_regular,
+                size: 16,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _spinner() => const SizedBox(
+    width: 20,
+    height: 20,
+    child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+  );
+}

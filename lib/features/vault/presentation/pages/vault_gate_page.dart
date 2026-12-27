@@ -5,6 +5,9 @@ import 'package:shieldx/core/router/app_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/security/biometric_unlock.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
+import 'package:shieldx/core/widgets/modal_sheet.dart';
+import 'package:shieldx/features/sync/data/sync_service.dart';
+import 'package:shieldx/features/sync/presentation/widgets/sync_password_sheet.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 
 class VaultGatePage extends StatelessWidget {
@@ -45,6 +48,7 @@ class _LockedViewState extends State<_LockedView> {
   final _confirmController = TextEditingController();
   String? _localError;
   String? _biometricLabel;
+  bool _restoring = false;
 
   @override
   void initState() {
@@ -66,6 +70,36 @@ class _LockedViewState extends State<_LockedView> {
     if (password == null || !mounted) return;
     FocusScope.of(context).unfocus();
     context.read<VaultBloc>().add(VaultUnlockSubmitted(password));
+  }
+
+  Future<void> _restoreFromSync() async {
+    final credentials = await showModalSheet<(String, String)>(
+      context: context,
+      builder: (_) => const RestoreSyncSheet(),
+    );
+    if (credentials == null || !mounted) return;
+    setState(() {
+      _restoring = true;
+      _localError = null;
+    });
+    try {
+      await SyncService.instance.restore(credentials.$1, credentials.$2);
+      if (!mounted) return;
+      // Vault file now exists and is unlocked in Rust; go through the
+      // normal unlock event so bloc state and entries load.
+      context.read<VaultBloc>().add(VaultUnlockSubmitted(credentials.$2));
+    } on SyncException catch (error) {
+      if (mounted) setState(() => _localError = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _localError =
+              'Could not restore. Check your email and master password.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _restoring = false);
+    }
   }
 
   @override
@@ -177,6 +211,33 @@ class _LockedViewState extends State<_LockedView> {
                         )
                       : Text(exists ? 'Unlock vault' : 'Create vault'),
                 ),
+                if (!exists) ...[
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: widget.state.busy || _restoring
+                        ? null
+                        : _restoreFromSync,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.primary
+                          .withValues(alpha: 0.12),
+                      foregroundColor: Theme.of(context).colorScheme.primary,
+                      overlayColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                      splashFactory: NoSplash.splashFactory,
+                    ),
+                    icon: _restoring
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(
+                            FluentIcons.cloud_sync_24_regular,
+                            size: 20,
+                          ),
+                    label: const Text('Restore from sync'),
+                  ),
+                ],
                 if (exists && _biometricLabel != null) ...[
                   const SizedBox(height: 12),
                   FilledButton.icon(

@@ -83,3 +83,7 @@ final class VaultEntryUpdated extends VaultEvent {
   @override
   List<Object?> get props => [id, entry];
 }
+
+final class VaultEntriesReloadRequested extends VaultEvent {
+  const VaultEntriesReloadRequested();
+}

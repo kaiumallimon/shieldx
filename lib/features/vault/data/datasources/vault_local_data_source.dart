@@ -96,4 +96,21 @@ class VaultLocalDataSource {
   Future<void> setFavourite(String id, bool favourite) async {
     await rust.setFavourite(path: await _path, id: id, favourite: favourite);
   }
+
+  /// Raw encrypted vault file contents, for sync upload. Never plaintext.
+  Future<String> readVaultBlob() async => File(await _path).readAsString();
+
+  /// Replaces the vault file with a downloaded encrypted blob. The blob
+  /// is validated in Rust first and the replace is atomic, so a bad or
+  /// interrupted download never destroys the current vault.
+  Future<void> writeVaultBlob(String blob) async {
+    final destination = File(await _path);
+    final temp = File('${destination.path}.syncing');
+    await temp.writeAsString(blob, flush: true);
+    if (!await rust.validateVaultFile(path: temp.path)) {
+      await temp.delete();
+      throw StateError('Downloaded vault is not valid.');
+    }
+    await temp.rename(destination.path);
+  }
 }

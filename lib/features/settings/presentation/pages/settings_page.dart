@@ -15,6 +15,7 @@ import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:shieldx/features/sync/presentation/widgets/sync_section.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/src/rust/api/vault_api.dart' as rust;
 
@@ -120,6 +121,8 @@ class SettingsPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 24),
+              const SyncSection(),
+              const SizedBox(height: 24),
               _Section(
                 title: 'ABOUT',
                 children: [
@@ -131,7 +134,7 @@ class SettingsPage extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
                     child: Text(
-                      'Fully local. No accounts, no sync, no tracking.\n'
+                      'Local-first. Optional sync uploads only your encrypted vault.\n'
                       'Argon2id key derivation, XChaCha20-Poly1305 encryption.',
                       style: TextStyle(
                         fontSize: 13,
