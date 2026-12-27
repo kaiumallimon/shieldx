@@ -132,7 +132,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
                                 .withValues(alpha: 0.12),
                             foregroundColor: theme.colorScheme.primary,
                             overlayColor: theme.colorScheme.primary.withValues(
-                              alpha: 0.06,
+                              alpha: 0.03,
                             ),
                           ),
                           icon: const Icon(
