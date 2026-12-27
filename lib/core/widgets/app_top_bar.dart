@@ -19,6 +19,9 @@ class AppTopBarAction {
 /// fade (solid at the top, transparent below the bar). No backdrop blur, so
 /// scrolling stays smooth.
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
+  /// Fade shows only once content scrolls under the bar.
+  static final ValueNotifier<bool> fadeVisible = ValueNotifier(false);
+
   const AppTopBar({
     super.key,
     this.title,
@@ -54,21 +57,29 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
             right: 0,
             height: topPadding + 54 + 24,
             child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      bg.withValues(alpha: 1),
-                      bg.withValues(alpha: 1),
-                      bg.withValues(alpha: 0.96),
-                      bg.withValues(alpha: 0.84),
-                      bg.withValues(alpha: 0.60),
-                      bg.withValues(alpha: 0.30),
-                      bg.withValues(alpha: 0),
-                    ],
-                    stops: const [0, 0.42, 0.58, 0.70, 0.82, 0.92, 1],
+              child: ValueListenableBuilder<bool>(
+                valueListenable: fadeVisible,
+                builder: (context, visible, child) => AnimatedOpacity(
+                  opacity: visible ? 1 : 0,
+                  duration: const Duration(milliseconds: 200),
+                  child: child,
+                ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        bg.withValues(alpha: 1),
+                        bg.withValues(alpha: 1),
+                        bg.withValues(alpha: 0.96),
+                        bg.withValues(alpha: 0.84),
+                        bg.withValues(alpha: 0.60),
+                        bg.withValues(alpha: 0.30),
+                        bg.withValues(alpha: 0),
+                      ],
+                      stops: const [0, 0.42, 0.58, 0.70, 0.82, 0.92, 1],
+                    ),
                   ),
                 ),
               ),

@@ -2,6 +2,7 @@ import 'package:collapsible_floating_nav/collapsible_floating_nav.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shieldx/core/widgets/app_top_bar.dart';
 
 class AppShellPage extends StatefulWidget {
   const AppShellPage({super.key, required this.navigationShell});
@@ -40,6 +41,7 @@ class _AppShellPageState extends State<AppShellPage> {
   }
 
   void _onDestinationSelected(int index) {
+    AppTopBar.fadeVisible.value = false;
     widget.navigationShell.goBranch(
       index,
       initialLocation: index == widget.navigationShell.currentIndex,
@@ -87,7 +89,10 @@ class _AppShellPageState extends State<AppShellPage> {
     return Scaffold(
       extendBody: true,
       body: NotificationListener<ScrollNotification>(
-        onNotification: _navController.handleScrollNotification,
+        onNotification: (notification) {
+          AppTopBar.fadeVisible.value = notification.metrics.pixels > 4;
+          return _navController.handleScrollNotification(notification);
+        },
         child: widget.navigationShell,
       ),
       bottomNavigationBar: ValueListenableBuilder<bool>(
