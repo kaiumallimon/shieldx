@@ -64,6 +64,18 @@ class VaultLocalDataSource {
     );
   }
 
+  Future<void> updateEntry(String id, NewVaultEntry entry) async {
+    await rust.updateEntry(
+      path: await _path,
+      id: id,
+      title: entry.title,
+      username: entry.username,
+      password: entry.password,
+      url: entry.url,
+      notes: entry.notes,
+    );
+  }
+
   Future<void> deleteEntry(String id) async {
     await rust.deleteEntry(path: await _path, id: id);
   }

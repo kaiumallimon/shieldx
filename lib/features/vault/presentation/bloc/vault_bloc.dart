@@ -13,6 +13,7 @@ class VaultBloc extends Bloc<VaultEvent, VaultState> {
     on<VaultUnlockSubmitted>(_onUnlockSubmitted);
     on<VaultLockRequested>(_onLockRequested);
     on<VaultEntryAdded>(_onEntryAdded);
+    on<VaultEntryUpdated>(_onEntryUpdated);
     on<VaultEntryDeleted>(_onEntryDeleted);
     on<VaultEntryOpened>(_onEntryOpened);
     on<VaultEntryClosed>(_onEntryClosed);
@@ -77,6 +78,21 @@ class VaultBloc extends Bloc<VaultEvent, VaultState> {
     if (current is! VaultUnlocked) return;
     await _repository.addEntry(event.entry);
     emit(current.copyWith(entries: await _repository.listEntries()));
+  }
+
+  Future<void> _onEntryUpdated(
+    VaultEntryUpdated event,
+    Emitter<VaultState> emit,
+  ) async {
+    final current = state;
+    if (current is! VaultUnlocked) return;
+    await _repository.updateEntry(event.id, event.entry);
+    emit(
+      current.copyWith(
+        entries: await _repository.listEntries(),
+        selectedEntry: await _repository.getEntry(event.id),
+      ),
+    );
   }
 
   Future<void> _onEntryDeleted(

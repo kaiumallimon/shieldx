@@ -55,6 +55,24 @@ Future<EntryDetails> addEntry({
   notes: notes,
 );
 
+Future<EntryDetails> updateEntry({
+  required String path,
+  required String id,
+  required String title,
+  required String username,
+  required String password,
+  required String url,
+  required String notes,
+}) => RustLib.instance.api.crateApiVaultApiUpdateEntry(
+  path: path,
+  id: id,
+  title: title,
+  username: username,
+  password: password,
+  url: url,
+  notes: notes,
+);
+
 Future<void> deleteEntry({required String path, required String id}) =>
     RustLib.instance.api.crateApiVaultApiDeleteEntry(path: path, id: id);
 

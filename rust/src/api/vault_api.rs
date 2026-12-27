@@ -155,6 +155,38 @@ pub fn add_entry(
     Ok(details)
 }
 
+pub fn update_entry(
+    path: String,
+    id: String,
+    title: String,
+    username: String,
+    password: String,
+    url: String,
+    notes: String,
+) -> Result<EntryDetails, String> {
+    if title.trim().is_empty() {
+        return Err("Title is required".to_string());
+    }
+    let mut session = lock_session()?;
+    let vault = session.as_mut().ok_or_else(locked_error)?;
+    let entry = vault
+        .data
+        .entries
+        .iter_mut()
+        .find(|entry| entry.id == id)
+        .ok_or_else(|| "Entry not found".to_string())?;
+    entry.title = title.trim().to_string();
+    entry.username = username;
+    entry.password = password;
+    entry.url = url;
+    entry.notes = notes;
+    entry.updated_at = now_seconds();
+    let details = EntryDetails::from(&*entry);
+    let vault_json = vault.save().map_err(|error| error.to_string())?;
+    write_vault_file(&path, &vault_json)?;
+    Ok(details)
+}
+
 pub fn delete_entry(path: String, id: String) -> Result<(), String> {
     let mut session = lock_session()?;
     let vault = session.as_mut().ok_or_else(locked_error)?;

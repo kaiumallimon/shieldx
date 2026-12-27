@@ -63,3 +63,13 @@ final class VaultEntryOpened extends VaultEvent {
 final class VaultEntryClosed extends VaultEvent {
   const VaultEntryClosed();
 }
+
+final class VaultEntryUpdated extends VaultEvent {
+  const VaultEntryUpdated(this.id, this.entry);
+
+  final String id;
+  final NewVaultEntry entry;
+
+  @override
+  List<Object?> get props => [id, entry];
+}

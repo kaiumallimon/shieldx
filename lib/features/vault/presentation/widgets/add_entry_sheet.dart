@@ -18,19 +18,37 @@ Future<void> showAddEntrySheet(BuildContext context) async {
   }
 }
 
+Future<void> showEditEntrySheet(
+  BuildContext context,
+  VaultEntryDetails existing,
+) async {
+  final bloc = context.read<VaultBloc>();
+
+  final entry = await showModalSheet<NewVaultEntry>(
+    context: context,
+    builder: (_) => _AddEntrySheet(existing: existing),
+  );
+
+  if (entry != null && entry.title.trim().isNotEmpty) {
+    bloc.add(VaultEntryUpdated(existing.id, entry));
+  }
+}
+
 class _AddEntrySheet extends StatefulWidget {
-  const _AddEntrySheet();
+  const _AddEntrySheet({this.existing});
+
+  final VaultEntryDetails? existing;
 
   @override
   State<_AddEntrySheet> createState() => _AddEntrySheetState();
 }
 
 class _AddEntrySheetState extends State<_AddEntrySheet> {
-  final _title = TextEditingController();
-  final _username = TextEditingController();
-  final _password = TextEditingController();
-  final _url = TextEditingController();
-  final _notes = TextEditingController();
+  late final _title = TextEditingController(text: widget.existing?.title);
+  late final _username = TextEditingController(text: widget.existing?.username);
+  late final _password = TextEditingController(text: widget.existing?.password);
+  late final _url = TextEditingController(text: widget.existing?.url);
+  late final _notes = TextEditingController(text: widget.existing?.notes);
 
   @override
   void dispose() {
@@ -67,7 +85,7 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
             children: [
               Expanded(
                 child: Text(
-                  'Add entry',
+                  widget.existing == null ? 'Add entry' : 'Edit entry',
                   style: Theme.of(context).textTheme.titleLarge
                       ?.copyWith(fontWeight: FontWeight.w700),
                 ),
@@ -108,6 +126,7 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
           AppTextField(
             controller: _url,
             label: 'URL',
+            hintText: 'https://example.com',
             keyboardType: TextInputType.url,
           ),
           const SizedBox(height: 12),
@@ -121,7 +140,12 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
             textInputAction: TextInputAction.newline,
           ),
           const SizedBox(height: 20),
-          FilledButton(onPressed: _save, child: const Text('Save entry')),
+          FilledButton(
+            onPressed: _save,
+            child: Text(
+              widget.existing == null ? 'Save entry' : 'Save changes',
+            ),
+          ),
         ],
       ),
     );

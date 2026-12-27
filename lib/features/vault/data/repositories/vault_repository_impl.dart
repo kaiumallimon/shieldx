@@ -31,5 +31,9 @@ class VaultRepositoryImpl implements VaultRepository {
   Future<void> addEntry(NewVaultEntry entry) => _dataSource.addEntry(entry);
 
   @override
+  Future<void> updateEntry(String id, NewVaultEntry entry) =>
+      _dataSource.updateEntry(id, entry);
+
+  @override
   Future<void> deleteEntry(String id) => _dataSource.deleteEntry(id);
 }

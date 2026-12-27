@@ -1,8 +1,12 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
+import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
 
 Future<void> showEntryDetailsSheet(
   BuildContext context,
@@ -12,7 +16,10 @@ Future<void> showEntryDetailsSheet(
 
   await showModalSheet<void>(
     context: context,
-    builder: (_) => _EntryDetailsSheet(entry: entry, bloc: bloc),
+    builder: (_) => BlocProvider.value(
+      value: bloc,
+      child: _EntryDetailsSheet(entry: entry, bloc: bloc),
+    ),
   );
 
   bloc.add(const VaultEntryClosed());
@@ -30,91 +37,180 @@ class _EntryDetailsSheet extends StatefulWidget {
 
 class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
   bool _visible = false;
+  Timer? _clipboardTimer;
+
+  @override
+  void dispose() {
+    _clipboardTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _copyPassword(String password) async {
+    await Clipboard.setData(ClipboardData(text: password));
+    _clipboardTimer?.cancel();
+    _clipboardTimer = Timer(const Duration(seconds: 30), () async {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      if (data?.text == password) {
+        await Clipboard.setData(const ClipboardData(text: ''));
+      }
+    });
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Password copied. Clipboard clears in 30 seconds.'),
+      ),
+    );
+  }
+
+  Future<void> _confirmDelete(VaultEntryDetails entry) async {
+    final confirmed = await showModalSheet<bool>(
+      context: context,
+      builder: (sheetContext) => Padding(
+        padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Delete entry?',
+              style: Theme.of(sheetContext).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              '"${entry.title}" will be permanently deleted from your vault.',
+              style: const TextStyle(fontSize: 14, height: 1.4),
+            ),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: () => Navigator.pop(sheetContext, true),
+              style: FilledButton.styleFrom(
+                backgroundColor: Colors.red.shade600,
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Delete'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: () => Navigator.pop(sheetContext, false),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
+              ),
+              child: const Text('Cancel'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      widget.bloc.add(VaultEntryDeleted(entry.id));
+      Navigator.pop(context);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final entry = widget.entry;
+    return BlocBuilder<VaultBloc, VaultState>(
+      bloc: widget.bloc,
+      builder: (context, state) {
+        final entry =
+            (state is VaultUnlocked &&
+                state.selectedEntry?.id == widget.entry.id)
+            ? state.selectedEntry!
+            : widget.entry;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Text(
-                  entry.title,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      entry.title,
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Edit entry',
+                    onPressed: () => showEditEntrySheet(context, entry),
+                    icon: const Icon(Icons.edit_outlined),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: 0.08),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    tooltip: 'Close',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Theme.of(context).colorScheme.onSurface
+                          .withValues(alpha: 0.08),
+                    ),
+                  ),
+                ],
               ),
-              IconButton(
-                tooltip: 'Close',
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.close),
-                style: IconButton.styleFrom(
-                  backgroundColor: Theme.of(context).colorScheme.onSurface
-                      .withValues(alpha: 0.08),
+              const SizedBox(height: 20),
+              if (entry.username.isNotEmpty) ...[
+                _DetailRow(label: 'Username', value: entry.username),
+                const SizedBox(height: 14),
+              ],
+              Row(
+                children: [
+                  Expanded(
+                    child: _DetailRow(
+                      label: 'Password',
+                      value: _visible ? entry.password : '••••••••••',
+                      monospace: true,
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Copy password',
+                    onPressed: () => _copyPassword(entry.password),
+                    icon: const Icon(Icons.copy_outlined),
+                  ),
+                  IconButton(
+                    tooltip: _visible ? 'Hide password' : 'Show password',
+                    onPressed: () => setState(() => _visible = !_visible),
+                    icon: Icon(
+                      _visible
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                    ),
+                  ),
+                ],
+              ),
+              if (entry.url.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                _DetailRow(label: 'URL', value: entry.url),
+              ],
+              if (entry.notes.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                _DetailRow(label: 'Notes', value: entry.notes),
+              ],
+              const SizedBox(height: 24),
+              OutlinedButton.icon(
+                onPressed: () => _confirmDelete(entry),
+                icon: const Icon(Icons.delete_outline),
+                label: const Text('Delete entry'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.red.shade600,
+                  side: BorderSide(
+                    color: Colors.red.shade600.withValues(alpha: 0.5),
+                  ),
+                  minimumSize: const Size.fromHeight(50),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          if (entry.username.isNotEmpty) ...[
-            _DetailRow(label: 'Username', value: entry.username),
-            const SizedBox(height: 14),
-          ],
-          Row(
-            children: [
-              Expanded(
-                child: _DetailRow(
-                  label: 'Password',
-                  value: _visible ? entry.password : '••••••••••',
-                  monospace: true,
-                ),
-              ),
-              IconButton(
-                tooltip: _visible ? 'Hide password' : 'Show password',
-                onPressed: () => setState(() => _visible = !_visible),
-                icon: Icon(
-                  _visible
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                ),
-              ),
-            ],
-          ),
-          if (entry.url.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            _DetailRow(label: 'URL', value: entry.url),
-          ],
-          if (entry.notes.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            _DetailRow(label: 'Notes', value: entry.notes),
-          ],
-          const SizedBox(height: 24),
-          OutlinedButton.icon(
-            onPressed: () {
-              widget.bloc.add(VaultEntryDeleted(entry.id));
-              Navigator.pop(context);
-            },
-            icon: const Icon(Icons.delete_outline),
-            label: const Text('Delete entry'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.red.shade300,
-              side: BorderSide(
-                color: Colors.red.shade300.withValues(alpha: 0.5),
-              ),
-              minimumSize: const Size.fromHeight(50),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -138,7 +234,8 @@ class _DetailRow extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            color: Colors.grey.shade400,
+            color: Theme.of(context).colorScheme.onSurface
+                .withValues(alpha: 0.55),
             fontSize: 12,
             fontWeight: FontWeight.w600,
             letterSpacing: 0.4,
@@ -148,7 +245,7 @@ class _DetailRow extends StatelessWidget {
         SelectableText(
           value,
           style: TextStyle(
-            fontSize: 16,
+            fontSize: 14,
             fontFamily: monospace ? 'monospace' : null,
           ),
         ),

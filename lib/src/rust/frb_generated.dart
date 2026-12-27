@@ -70,7 +70,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -586786243;
+  int get rustContentHash => 1932835977;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -116,6 +116,16 @@ abstract class RustLibApi extends BaseApi {
   Future<void> crateApiVaultApiUnlockVault({
     required String path,
     required String masterPassword,
+  });
+
+  Future<EntryDetails> crateApiVaultApiUpdateEntry({
+    required String path,
+    required String id,
+    required String title,
+    required String username,
+    required String password,
+    required String url,
+    required String notes,
   });
 
   Future<bool> crateApiVaultApiVaultExists({required String path});
@@ -433,6 +443,59 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<EntryDetails> crateApiVaultApiUpdateEntry({
+    required String path,
+    required String id,
+    required String title,
+    required String username,
+    required String password,
+    required String url,
+    required String notes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          sse_encode_String(id, serializer);
+          sse_encode_String(title, serializer);
+          sse_encode_String(username, serializer);
+          sse_encode_String(password, serializer);
+          sse_encode_String(url, serializer);
+          sse_encode_String(notes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_entry_details,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiVaultApiUpdateEntryConstMeta,
+        argValues: [path, id, title, username, password, url, notes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiVaultApiUpdateEntryConstMeta =>
+      const TaskConstMeta(
+        debugName: "update_entry",
+        argNames: [
+          "path",
+          "id",
+          "title",
+          "username",
+          "password",
+          "url",
+          "notes",
+        ],
+      );
+
+  @override
   Future<bool> crateApiVaultApiVaultExists({required String path}) {
     return handler.executeNormal(
       NormalTask(
@@ -442,7 +505,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 12,
             port: port_,
           );
         },
