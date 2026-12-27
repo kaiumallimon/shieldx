@@ -30,6 +30,17 @@ class TotpPage extends StatelessWidget {
           final entries = state is VaultUnlocked
               ? state.entries.where((entry) => entry.hasTotp).toList()
               : const <VaultEntrySummary>[];
+          if (entries.isEmpty) {
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _emptyState(context),
+                ),
+              ),
+            );
+          }
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
@@ -41,9 +52,7 @@ class TotpPage extends StatelessWidget {
                   120,
                 ),
                 children: [
-                  if (entries.isEmpty)
-                    _emptyState(context)
-                  else ...[
+                  ...[
                     Text(
                       'ONE-TIME CODES',
                       style: TextStyle(
@@ -71,8 +80,9 @@ class TotpPage extends StatelessWidget {
                                   height: 1,
                                   thickness: 1,
                                   indent: 64,
-                                  color: theme.colorScheme.onSurface
-                                      .withValues(alpha: 0.08),
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.08,
+                                  ),
                                 ),
                               _row(context, entries[i]),
                             ],
@@ -162,42 +172,40 @@ class TotpPage extends StatelessWidget {
 
   Widget _emptyState(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 64),
-      child: Column(
-        children: [
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              FluentIcons.shield_keyhole_24_regular,
-              size: 32,
-              color: theme.colorScheme.primary,
-            ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 72,
+          height: 72,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.primary.withValues(alpha: 0.12),
+            shape: BoxShape.circle,
           ),
-          const SizedBox(height: 16),
-          Text(
-            'No authenticator codes',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+          child: Icon(
+            FluentIcons.shield_keyhole_24_regular,
+            size: 32,
+            color: theme.colorScheme.primary,
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Add a 2FA secret to an entry and its one-time code will show up here.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              height: 1.4,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
-            ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'No authenticator codes',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
           ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Add a 2FA secret to an entry and its one-time code will show up here.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 14,
+            height: 1.4,
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
+          ),
+        ),
+      ],
     );
   }
 }
