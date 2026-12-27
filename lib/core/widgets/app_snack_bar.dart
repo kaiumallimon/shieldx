@@ -1,126 +1,226 @@
 import 'dart:async';
 
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-OverlayEntry? _currentEntry;
-Timer? _dismissTimer;
+enum AppSnackBarType { success, error, info }
 
-/// The one snack bar used across ShieldX: a compact floating pill at the
-/// top of the screen, white in light theme and black in dark theme.
+OverlayEntry? _activeEntry;
+VoidCallback? _dismissActive;
+
+/// The one snack bar used across ShieldX, based on the MediTouch toast:
+/// a compact floating pill at the top, white in light theme and black
+/// in dark theme, with a type icon. Solid surface, no blur.
 void showAppSnackBar(
   BuildContext? context,
   String message, {
   ScaffoldMessengerState? messenger,
+  AppSnackBarType type = AppSnackBarType.info,
 }) {
   final ctx = context ?? messenger?.context;
-  if (ctx == null) return;
+  if (ctx == null || !ctx.mounted) return;
+  _dismissActive?.call();
+  _removeActive();
+
   final overlay = Overlay.maybeOf(ctx, rootOverlay: true);
-  if (overlay == null) {
-    final state = messenger ?? ScaffoldMessenger.maybeOf(ctx);
-    state?.hideCurrentSnackBar();
-    state?.showSnackBar(
-      SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
-    );
-    return;
-  }
+  if (overlay == null) return;
 
-  _dismissTimer?.cancel();
-  _currentEntry?.remove();
-  _currentEntry = null;
-
-  final isDark = Theme.of(ctx).brightness == Brightness.dark;
-  final topPadding = MediaQuery.paddingOf(ctx).top;
-
-  late final OverlayEntry entry;
+  late OverlayEntry entry;
   entry = OverlayEntry(
-    builder: (_) => Positioned(
-      top: topPadding + 12,
-      left: 16,
-      right: 16,
-      child: IgnorePointer(
-        child: Align(
-          alignment: Alignment.topCenter,
-          heightFactor: 1,
-          child: _TopSnackBarPill(
-            message: message,
-            backgroundColor: isDark
-                ? const Color(0xFF1C1C1E)
-                : const Color(0xFFFFFFFF),
-            textColor: isDark ? Colors.white : Colors.black,
-          ),
-        ),
-      ),
+    builder: (_) => _ToastOverlayWidget(
+      message: message,
+      type: type,
+      duration: const Duration(milliseconds: 2600),
+      onRegisterDismiss: (fn) => _dismissActive = fn,
+      onDismissed: () {
+        if (_activeEntry == entry) _removeActive();
+      },
     ),
   );
 
-  _currentEntry = entry;
+  _activeEntry = entry;
   overlay.insert(entry);
-  _dismissTimer = Timer(const Duration(seconds: 3), () {
-    if (_currentEntry == entry) {
-      entry.remove();
-      _currentEntry = null;
-    }
-  });
 }
 
-class _TopSnackBarPill extends StatefulWidget {
-  const _TopSnackBarPill({
+void _removeActive() {
+  _activeEntry?.remove();
+  _activeEntry = null;
+  _dismissActive = null;
+}
+
+class _ToastOverlayWidget extends StatefulWidget {
+  const _ToastOverlayWidget({
     required this.message,
-    required this.backgroundColor,
-    required this.textColor,
+    required this.type,
+    required this.duration,
+    required this.onRegisterDismiss,
+    required this.onDismissed,
   });
 
   final String message;
-  final Color backgroundColor;
-  final Color textColor;
+  final AppSnackBarType type;
+  final Duration duration;
+  final ValueChanged<VoidCallback> onRegisterDismiss;
+  final VoidCallback onDismissed;
 
   @override
-  State<_TopSnackBarPill> createState() => _TopSnackBarPillState();
+  State<_ToastOverlayWidget> createState() => _ToastOverlayWidgetState();
 }
 
-class _TopSnackBarPillState extends State<_TopSnackBarPill>
+class _ToastOverlayWidgetState extends State<_ToastOverlayWidget>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 300),
-  )..forward();
+  late final AnimationController _controller;
+  late final Animation<Offset> _slide;
+  late final Animation<double> _fade;
+  Timer? _timer;
+  bool _isDismissing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 280),
+      reverseDuration: const Duration(milliseconds: 200),
+    );
+    _slide = Tween<Offset>(begin: const Offset(0, -0.35), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Cubic(0.22, 1.0, 0.36, 1.0),
+            reverseCurve: Curves.easeIn,
+          ),
+        );
+    _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+
+    widget.onRegisterDismiss(_dismissNow);
+    _controller.forward();
+    _timer = Timer(widget.duration, _dismissNow);
+  }
+
+  Future<void> _dismissNow() async {
+    if (_isDismissing || !mounted) return;
+    _isDismissing = true;
+    _timer?.cancel();
+    await _controller.reverse();
+    if (mounted) widget.onDismissed();
+  }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final curved = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutCubic,
-    );
-    return FadeTransition(
-      opacity: curved,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, -0.6),
-          end: Offset.zero,
-        ).animate(curved),
-        child: Material(
-          color: widget.backgroundColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(999),
-          ),
-          elevation: 0,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            child: Text(
-              widget.message,
-              style: TextStyle(
-                fontFamily: 'Inter',
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: widget.textColor,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final topPadding = MediaQuery.paddingOf(context).top;
+
+    final (
+      IconData icon,
+      Color iconColor,
+      Color iconBg,
+    ) = switch (widget.type) {
+      AppSnackBarType.success => (
+        FluentIcons.checkmark_circle_24_filled,
+        isDark ? const Color(0xFF30D158) : const Color(0xFF059669),
+        isDark ? const Color(0xFF13281C) : const Color(0xFFECFDF5),
+      ),
+      AppSnackBarType.error => (
+        FluentIcons.warning_24_filled,
+        isDark ? const Color(0xFFFF6961) : const Color(0xFFDC2626),
+        isDark ? const Color(0xFF2C1518) : const Color(0xFFFEF2F2),
+      ),
+      AppSnackBarType.info => (
+        FluentIcons.info_24_filled,
+        const Color(0xFF007AFF),
+        isDark ? const Color(0xFF0A2540) : const Color(0xFFEAF3FF),
+      ),
+    };
+
+    return Positioned(
+      top: topPadding + 10,
+      left: 16,
+      right: 16,
+      child: Material(
+        color: Colors.transparent,
+        child: GestureDetector(
+          onVerticalDragEnd: (details) {
+            if ((details.primaryVelocity ?? 0) < -150) {
+              _dismissNow();
+            }
+          },
+          child: SlideTransition(
+            position: _slide,
+            child: FadeTransition(
+              opacity: _fade,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(999),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(
+                            alpha: isDark ? 0.38 : 0.10,
+                          ),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(999),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(10, 8, 12, 8),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? const Color(0xFF1C1C1E)
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: isDark
+                                ? Colors.white.withValues(alpha: 0.14)
+                                : const Color(0xFFE5E5EA),
+                            width: 0.8,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 30,
+                              height: 30,
+                              decoration: BoxDecoration(
+                                color: iconBg,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(icon, size: 16, color: iconColor),
+                            ),
+                            const SizedBox(width: 10),
+                            Flexible(
+                              child: Text(
+                                widget.message,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: isDark ? Colors.white : Colors.black,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              textAlign: TextAlign.center,
             ),
           ),
         ),
