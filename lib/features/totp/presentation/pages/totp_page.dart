@@ -26,7 +26,7 @@ class TotpPage extends StatelessWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppTopBar(
-        title: 'Two-factor authentication',
+        title: 'Authenticator',
         actions: [
           AppTopBarAction(
             icon: FluentIcons.add_24_regular,
@@ -214,6 +214,12 @@ class TotpPage extends StatelessWidget {
             height: 1.4,
             color: theme.colorScheme.onSurface.withValues(alpha: 0.55),
           ),
+        ),
+        const SizedBox(height: 20),
+        FilledButton.icon(
+          onPressed: () => showAddEntrySheet(context),
+          icon: const Icon(FluentIcons.add_20_regular, size: 18),
+          label: const Text('Add code'),
         ),
       ],
     );
