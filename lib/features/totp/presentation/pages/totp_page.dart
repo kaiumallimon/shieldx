@@ -12,49 +12,51 @@ class TotpPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppTopBar(
-        title: 'Authenticator',
-        actions: [
-          AppTopBarAction(
-            icon: FluentIcons.add_24_regular,
-            tooltip: 'Add code',
-            onPressed: () => showAddEntrySheet(context, totpOnly: true),
-          ),
-        ],
-      ),
-      body: BlocBuilder<VaultBloc, VaultState>(
-        builder: (context, state) {
-          final entries = state is VaultUnlocked
-              ? state.entries.where((entry) => entry.hasTotp).toList()
-              : const <VaultEntrySummary>[];
-          if (entries.isEmpty) {
-            return Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: _emptyState(context),
-                ),
+    return BlocBuilder<VaultBloc, VaultState>(
+      builder: (context, state) {
+        final theme = Theme.of(context);
+        final entries = state is VaultUnlocked
+            ? state.entries.where((entry) => entry.hasTotp).toList()
+            : const <VaultEntrySummary>[];
+
+        return Scaffold(
+          extendBodyBehindAppBar: true,
+          appBar: AppTopBar(
+            title: 'Authenticator',
+            actions: [
+              AppTopBarAction(
+                icon: FluentIcons.add_24_regular,
+                tooltip: 'Add code',
+                onPressed: () => showAddEntrySheet(context, totpOnly: true),
               ),
-            );
-          }
-          return Padding(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              MediaQuery.paddingOf(context).top + 66,
-              16,
-              120,
-            ),
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+            ],
+          ),
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  MediaQuery.paddingOf(context).top + 66,
+                  16,
+                  120,
+                ),
+                children: [
+                  if (entries.isEmpty)
+                    _emptyState(context)
+                  else ...[
+                    Text(
+                      'ONE-TIME CODES',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.6,
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.45,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
                     Container(
                       decoration: BoxDecoration(
                         color: theme.colorScheme.surface,
@@ -91,12 +93,12 @@ class TotpPage extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -130,19 +132,19 @@ class TotpPage extends StatelessWidget {
   Widget _emptyState(BuildContext context) {
     final theme = Theme.of(context);
     return Column(
-      mainAxisSize: MainAxisSize.min,
       children: [
+        const SizedBox(height: 80),
         Container(
           width: 72,
           height: 72,
           decoration: BoxDecoration(
-            color: theme.colorScheme.primary.withValues(alpha: 0.12),
+            color: const Color(0xFF007AFF).withValues(alpha: 0.12),
             shape: BoxShape.circle,
           ),
-          child: Icon(
+          child: const Icon(
             FluentIcons.shield_keyhole_24_regular,
             size: 32,
-            color: theme.colorScheme.primary,
+            color: Color(0xFF007AFF),
           ),
         ),
         const SizedBox(height: 16),
