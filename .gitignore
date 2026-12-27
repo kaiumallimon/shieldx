@@ -48,3 +48,11 @@ app.*.map.json
 .widget_preview/
 
 /.muse-vscode/
+
+# Secrets / env
+.env
+.env.*
+!.env.example
+**/.dev.vars
+**/.dev.vars.*
+.wrangler/
