@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -123,4 +124,38 @@ class _TotpCodeViewState extends State<TotpCodeView> {
       ),
     );
   }
+}
+
+/// Google Authenticator style pie countdown: a filled wedge that
+/// drains as the 30 second window runs out. No seconds shown.
+class _CountdownPainter extends CustomPainter {
+  const _CountdownPainter({
+    required this.fraction,
+    required this.color,
+    required this.trackColor,
+  });
+
+  final double fraction;
+  final Color color;
+  final Color trackColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2;
+    canvas.drawCircle(center, radius, Paint()..color = trackColor);
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      fraction.clamp(0.0, 1.0) * 2 * math.pi,
+      true,
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_CountdownPainter old) =>
+      old.fraction != fraction ||
+      old.color != color ||
+      old.trackColor != trackColor;
 }
