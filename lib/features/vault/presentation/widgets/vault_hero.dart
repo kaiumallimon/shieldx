@@ -13,16 +13,33 @@ class VaultHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     const blue = Color(0xFF0A84FF);
+
+    // Light theme: airy pale-blue card. Dark theme: deep navy, darker
+    // than the page around it.
+    final gradient = isDark
+        ? const [Color(0xFF0A1E3C), Color(0xFF050D1A), Color(0xFF02060D)]
+        : const [Color(0xFFE8F2FF), Color(0xFFD9EAFF), Color(0xFFF4F8FF)];
+    final fg = isDark ? Colors.white : const Color(0xFF0B1F3A);
+    final fgMuted = fg.withValues(alpha: isDark ? 0.62 : 0.58);
+    final panel = isDark
+        ? Colors.white.withValues(alpha: 0.07)
+        : Colors.white.withValues(alpha: 0.55);
+    final panelBorder = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : blue.withValues(alpha: 0.14);
+
     return Container(
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF0B2A52), Color(0xFF071426), Color(0xFF04090F)],
-          stops: [0, 0.55, 1],
+          colors: gradient,
+          stops: const [0, 0.55, 1],
         ),
         borderRadius: BorderRadius.circular(32),
+        border: Border.all(color: panelBorder),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(32),
@@ -39,7 +56,7 @@ class VaultHero extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: blue.withValues(alpha: 0.16),
+                      color: blue.withValues(alpha: isDark ? 0.16 : 0.22),
                       width: 1,
                     ),
                   ),
@@ -52,14 +69,16 @@ class VaultHero extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: blue.withValues(alpha: 0.18),
+                  color: isDark ? blue.withValues(alpha: 0.18) : blue,
                   shape: BoxShape.circle,
-                  border: Border.all(color: blue.withValues(alpha: 0.35)),
+                  border: Border.all(
+                    color: blue.withValues(alpha: isDark ? 0.35 : 0),
+                  ),
                 ),
-                child: const Icon(
+                child: Icon(
                   FluentIcons.shield_24_filled,
                   size: 26,
-                  color: Color(0xFF64B5FF),
+                  color: isDark ? const Color(0xFF64B5FF) : Colors.white,
                 ),
               ),
             ),
@@ -74,8 +93,9 @@ class VaultHero extends StatelessWidget {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.10),
+                      color: panel,
                       borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: panelBorder),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -90,11 +110,11 @@ class VaultHero extends StatelessWidget {
                         ),
                         const SizedBox(width: 7),
                         Text(
-                          'Vault unlocked · on this device only',
+                          'Vault unlocked \u00b7 on this device only',
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: Colors.white.withValues(alpha: 0.85),
+                            color: fg.withValues(alpha: 0.85),
                           ),
                         ),
                       ],
@@ -106,21 +126,13 @@ class VaultHero extends StatelessWidget {
                     child: Text(
                       'Your passwords,\nonly yours.',
                       style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(
-                            color: Colors.white,
-                            height: 1.12,
-                            fontSize: 32,
-                          ),
+                          ?.copyWith(color: fg, height: 1.12, fontSize: 32),
                     ),
                   ),
                   const SizedBox(height: 10),
                   Text(
                     'Encrypted with Argon2id and XChaCha20.\nNo accounts. No cloud. No tracking.',
-                    style: TextStyle(
-                      fontSize: 13,
-                      height: 1.5,
-                      color: Colors.white.withValues(alpha: 0.62),
-                    ),
+                    style: TextStyle(fontSize: 13, height: 1.5, color: fgMuted),
                   ),
                   const SizedBox(height: 22),
                   Container(
@@ -129,11 +141,9 @@ class VaultHero extends StatelessWidget {
                       vertical: 14,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.07),
+                      color: panel,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.08),
-                      ),
+                      border: Border.all(color: panelBorder),
                     ),
                     child: Row(
                       children: [
@@ -141,17 +151,23 @@ class VaultHero extends StatelessWidget {
                           child: _HeroStat(
                             value: '$entryCount',
                             label: entryCount == 1 ? 'entry' : 'entries',
+                            fg: fg,
                           ),
                         ),
-                        const _HeroDivider(),
-                        const Expanded(
-                          child: _HeroStat(value: 'Local', label: 'storage'),
+                        _HeroDivider(color: panelBorder),
+                        Expanded(
+                          child: _HeroStat(
+                            value: 'Local',
+                            label: 'storage',
+                            fg: fg,
+                          ),
                         ),
-                        const _HeroDivider(),
-                        const Expanded(
+                        _HeroDivider(color: panelBorder),
+                        Expanded(
                           child: _HeroStat(
                             value: '256-bit',
                             label: 'vault key',
+                            fg: fg,
                           ),
                         ),
                       ],
@@ -163,8 +179,10 @@ class VaultHero extends StatelessWidget {
                     child: FilledButton.icon(
                       onPressed: onAddEntry,
                       style: FilledButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF071426),
+                        backgroundColor: isDark ? Colors.white : blue,
+                        foregroundColor: isDark
+                            ? const Color(0xFF050D1A)
+                            : Colors.white,
                       ),
                       icon: const Icon(FluentIcons.add_24_regular, size: 18),
                       label: const Text('Add entry'),
@@ -181,7 +199,9 @@ class VaultHero extends StatelessWidget {
 }
 
 class _HeroDivider extends StatelessWidget {
-  const _HeroDivider();
+  const _HeroDivider({required this.color});
+
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -189,16 +209,17 @@ class _HeroDivider extends StatelessWidget {
       width: 1,
       height: 34,
       margin: const EdgeInsets.symmetric(horizontal: 14),
-      color: Colors.white.withValues(alpha: 0.10),
+      color: color,
     );
   }
 }
 
 class _HeroStat extends StatelessWidget {
-  const _HeroStat({required this.value, required this.label});
+  const _HeroStat({required this.value, required this.label, required this.fg});
 
   final String value;
   final String label;
+  final Color fg;
 
   @override
   Widget build(BuildContext context) {
@@ -207,19 +228,16 @@ class _HeroStat extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w700,
-            color: Colors.white,
+            color: fg,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 11,
-            color: Colors.white.withValues(alpha: 0.55),
-          ),
+          style: TextStyle(fontSize: 11, color: fg.withValues(alpha: 0.55)),
         ),
       ],
     );
