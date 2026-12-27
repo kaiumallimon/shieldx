@@ -92,12 +92,26 @@ class SyncService {
       email: account.email,
       masterPassword: newPassword,
     );
-    final response = await _request(
-      'POST',
-      '/v1/change-auth',
-      body: {'currentAuthKey': currentAuthKey, 'newAuthKey': newAuthKey},
-    );
-    await _storeSession(account.email, response);
+    try {
+      final response = await _request(
+        'POST',
+        '/v1/change-auth',
+        body: {'currentAuthKey': currentAuthKey, 'newAuthKey': newAuthKey},
+      );
+      await _storeSession(account.email, response);
+    } on SyncException {
+      // Recovery: the server may already be on the new password while
+      // the local vault is still on the old one (an earlier build pulled
+      // the old server vault over the re-wrapped local file). If signing
+      // in with the new password works, the server is already correct.
+      final response = await _request(
+        'POST',
+        '/v1/login',
+        body: {'email': account.email, 'authKey': newAuthKey},
+        authenticated: false,
+      );
+      await _storeSession(account.email, response);
+    }
     return true;
   }
 
@@ -149,15 +163,11 @@ class SyncService {
 
   Future<void> signOut() async {
     _accessToken = null;
-    for (final key in [
-      _emailKey,
-      _refreshKey,
-      _versionKey,
-      _lastSyncKey,
-      _blobHashKey,
-    ]) {
-      await _storage.delete(key: key);
-    }
+    // Keep email, last synced version, and blob hash. Deleting them made
+    // the next sign-in look like a fresh device (lastVersion 0), so sync
+    // pulled the server copy over a locally changed vault, e.g. after a
+    // master-password change that had not been pushed yet.
+    await _storage.delete(key: _refreshKey);
   }
 
   /// Fire-and-forget sync after entry changes. Never prompts and never
@@ -260,6 +270,14 @@ class SyncService {
     Map<String, dynamic> response,
   ) async {
     _accessToken = response['accessToken'] as String?;
+    final previousEmail = await _storage.read(key: _emailKey);
+    if (previousEmail != null && previousEmail != email) {
+      // Different account: the remembered version/hash belong to the
+      // previous account and must not carry over.
+      for (final key in [_versionKey, _lastSyncKey, _blobHashKey]) {
+        await _storage.delete(key: key);
+      }
+    }
     await _storage.write(key: _emailKey, value: email);
     await _storage.write(
       key: _refreshKey,
