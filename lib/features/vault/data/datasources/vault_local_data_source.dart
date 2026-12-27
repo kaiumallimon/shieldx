@@ -38,6 +38,7 @@ class VaultLocalDataSource {
             url: entry.url,
             category: entry.category,
             favourite: entry.favourite,
+            hasTotp: entry.hasTotp,
           ),
         )
         .toList();
@@ -54,6 +55,7 @@ class VaultLocalDataSource {
       notes: entry.notes,
       category: entry.category,
       favourite: entry.favourite,
+      totpSecret: entry.totpSecret,
     );
   }
 
@@ -67,6 +69,7 @@ class VaultLocalDataSource {
       notes: entry.notes,
       category: entry.category,
       favourite: entry.favourite,
+      totpSecret: entry.totpSecret,
     );
   }
 
@@ -81,6 +84,7 @@ class VaultLocalDataSource {
       notes: entry.notes,
       category: entry.category,
       favourite: entry.favourite,
+      totpSecret: entry.totpSecret,
     );
   }
 

@@ -10,6 +10,7 @@ import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/features/vault/presentation/widgets/add_entry_sheet.dart';
 import 'package:shieldx/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:shieldx/features/totp/presentation/widgets/totp_code_view.dart';
 
 Future<void> showEntryDetailsSheet(
   BuildContext context,
@@ -219,6 +220,24 @@ class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
               if (entry.category.isNotEmpty) ...[
                 const SizedBox(height: 14),
                 _DetailRow(label: 'Category', value: entry.category),
+              ],
+              if (entry.totpSecret.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                Text(
+                  'ONE-TIME CODE',
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface
+                        .withValues(alpha: 0.55),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TotpCodeView(entryId: entry.id),
+                ),
               ],
               if (entry.notes.isNotEmpty) ...[
                 const SizedBox(height: 14),

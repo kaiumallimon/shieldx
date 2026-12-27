@@ -28,6 +28,11 @@ class _AppShellPageState extends State<AppShellPage> {
       label: 'Generator',
     ),
     (
+      icon: FluentIcons.shield_keyhole_24_regular,
+      selectedIcon: FluentIcons.shield_keyhole_24_filled,
+      label: 'Authenticator',
+    ),
+    (
       icon: FluentIcons.settings_24_regular,
       selectedIcon: FluentIcons.settings_24_filled,
       label: 'Settings',

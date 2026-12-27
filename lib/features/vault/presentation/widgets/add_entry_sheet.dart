@@ -62,6 +62,9 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
     text: widget.existing?.url ?? 'https://',
   );
   late final _notes = TextEditingController(text: widget.existing?.notes);
+  late final _totpSecret = TextEditingController(
+    text: widget.existing?.totpSecret,
+  );
   late String _category = widget.existing?.category ?? '';
   late bool _favourite = widget.existing?.favourite ?? false;
 
@@ -72,6 +75,7 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
     _password.dispose();
     _url.dispose();
     _notes.dispose();
+    _totpSecret.dispose();
     super.dispose();
   }
 
@@ -105,6 +109,7 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
         notes: _notes.text,
         category: _category,
         favourite: _favourite,
+        totpSecret: _totpSecret.text,
       ),
     );
   }
@@ -227,6 +232,13 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
                 onChanged: (value) => setState(() => _favourite = value),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          AppTextField(
+            controller: _totpSecret,
+            label: '2FA secret (TOTP)',
+            hintText: 'Base32 secret from the site',
+            prefixIcon: FluentIcons.shield_keyhole_24_regular,
           ),
           const SizedBox(height: 12),
           AppTextField(

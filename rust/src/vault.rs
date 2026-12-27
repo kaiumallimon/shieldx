@@ -57,6 +57,8 @@ pub(crate) struct VaultEntry {
     pub category: String,
     #[serde(default)]
     pub favourite: bool,
+    #[serde(default)]
+    pub totp_secret: String,
     pub created_at: i64,
     pub updated_at: i64,
 }
@@ -356,7 +358,7 @@ mod tests {
                 username: "limon".to_string(),
                 password: "super-secret-password".to_string(),
                 url: "https://example.com".to_string(),
-                notes: String::new(), category: String::new(), favourite: false,
+                notes: String::new(), category: String::new(), favourite: false, totp_secret: String::new(),
                 created_at: 1,
                 updated_at: 1,
             }],

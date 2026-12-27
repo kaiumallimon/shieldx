@@ -3,6 +3,7 @@ use std::path::Path;
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::totp;
 use crate::vault::{
     create_vault_session, unlock_vault_session, UnlockedVault, VaultData, VaultEntry,
 };
@@ -17,6 +18,7 @@ pub struct EntrySummary {
     pub url: String,
     pub category: String,
     pub favourite: bool,
+    pub has_totp: bool,
     pub updated_at: i64,
 }
 
@@ -30,6 +32,7 @@ pub struct EntryDetails {
     pub notes: String,
     pub category: String,
     pub favourite: bool,
+    pub totp_secret: String,
     pub created_at: i64,
     pub updated_at: i64,
 }
@@ -43,6 +46,7 @@ impl From<&VaultEntry> for EntrySummary {
             url: entry.url.clone(),
             category: entry.category.clone(),
             favourite: entry.favourite,
+            has_totp: !entry.totp_secret.is_empty(),
             updated_at: entry.updated_at,
         }
     }
@@ -59,6 +63,7 @@ impl From<&VaultEntry> for EntryDetails {
             notes: entry.notes.clone(),
             category: entry.category.clone(),
             favourite: entry.favourite,
+            totp_secret: entry.totp_secret.clone(),
             created_at: entry.created_at,
             updated_at: entry.updated_at,
         }
@@ -136,10 +141,12 @@ pub fn add_entry(
     notes: String,
     category: String,
     favourite: bool,
+    totp_secret: String,
 ) -> Result<EntryDetails, String> {
     if title.trim().is_empty() {
         return Err("Title is required".to_string());
     }
+    let totp_secret = totp::validate_secret(&totp_secret)?;
 
     let now = now_seconds();
     let entry = VaultEntry {
@@ -151,6 +158,7 @@ pub fn add_entry(
         notes,
         category: category.trim().to_string(),
         favourite,
+        totp_secret,
         created_at: now,
         updated_at: now,
     };
@@ -177,10 +185,12 @@ pub fn update_entry(
     notes: String,
     category: String,
     favourite: bool,
+    totp_secret: String,
 ) -> Result<EntryDetails, String> {
     if title.trim().is_empty() {
         return Err("Title is required".to_string());
     }
+    let totp_secret = totp::validate_secret(&totp_secret)?;
     let mut session = lock_session()?;
     let vault = session.as_mut().ok_or_else(locked_error)?;
     let entry = vault
@@ -196,11 +206,41 @@ pub fn update_entry(
     entry.notes = notes;
     entry.category = category.trim().to_string();
     entry.favourite = favourite;
+    entry.totp_secret = totp_secret;
     entry.updated_at = now_seconds();
     let details = EntryDetails::from(&*entry);
     let vault_json = vault.save().map_err(|error| error.to_string())?;
     write_vault_file(&path, &vault_json)?;
     Ok(details)
+}
+
+#[derive(Clone, Debug)]
+pub struct TotpCode {
+    pub code: String,
+    pub seconds_remaining: u32,
+}
+
+pub fn totp_code(id: String) -> Result<TotpCode, String> {
+    let session = lock_session()?;
+    let vault = session.as_ref().ok_or_else(locked_error)?;
+    let entry = vault
+        .data
+        .entries
+        .iter()
+        .find(|entry| entry.id == id)
+        .ok_or_else(|| "Entry not found".to_string())?;
+    if entry.totp_secret.is_empty() {
+        return Err("This entry has no 2FA secret".to_string());
+    }
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_err(|_| "System clock is before the Unix epoch".to_string())?
+        .as_secs();
+    let (code, seconds_remaining) = totp::totp_now(&entry.totp_secret, now)?;
+    Ok(TotpCode {
+        code,
+        seconds_remaining,
+    })
 }
 
 pub fn set_favourite(

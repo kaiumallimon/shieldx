@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `generate_id`, `lock_session`, `locked_error`, `now_seconds`, `write_vault_file`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `fmt`, `fmt`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `from`, `from`
 
 Future<bool> vaultExists({required String path}) =>
     RustLib.instance.api.crateApiVaultApiVaultExists(path: path);
@@ -48,6 +48,7 @@ Future<EntryDetails> addEntry({
   required String notes,
   required String category,
   required bool favourite,
+  required String totpSecret,
 }) => RustLib.instance.api.crateApiVaultApiAddEntry(
   path: path,
   title: title,
@@ -57,6 +58,7 @@ Future<EntryDetails> addEntry({
   notes: notes,
   category: category,
   favourite: favourite,
+  totpSecret: totpSecret,
 );
 
 Future<EntryDetails> updateEntry({
@@ -69,6 +71,7 @@ Future<EntryDetails> updateEntry({
   required String notes,
   required String category,
   required bool favourite,
+  required String totpSecret,
 }) => RustLib.instance.api.crateApiVaultApiUpdateEntry(
   path: path,
   id: id,
@@ -79,7 +82,11 @@ Future<EntryDetails> updateEntry({
   notes: notes,
   category: category,
   favourite: favourite,
+  totpSecret: totpSecret,
 );
+
+Future<TotpCode> totpCode({required String id}) =>
+    RustLib.instance.api.crateApiVaultApiTotpCode(id: id);
 
 Future<EntryDetails> setFavourite({
   required String path,
@@ -113,6 +120,7 @@ class EntryDetails {
   final String notes;
   final String category;
   final bool favourite;
+  final String totpSecret;
   final PlatformInt64 createdAt;
   final PlatformInt64 updatedAt;
 
@@ -125,6 +133,7 @@ class EntryDetails {
     required this.notes,
     required this.category,
     required this.favourite,
+    required this.totpSecret,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -139,6 +148,7 @@ class EntryDetails {
       notes.hashCode ^
       category.hashCode ^
       favourite.hashCode ^
+      totpSecret.hashCode ^
       createdAt.hashCode ^
       updatedAt.hashCode;
 
@@ -155,6 +165,7 @@ class EntryDetails {
           notes == other.notes &&
           category == other.category &&
           favourite == other.favourite &&
+          totpSecret == other.totpSecret &&
           createdAt == other.createdAt &&
           updatedAt == other.updatedAt;
 }
@@ -166,6 +177,7 @@ class EntrySummary {
   final String url;
   final String category;
   final bool favourite;
+  final bool hasTotp;
   final PlatformInt64 updatedAt;
 
   const EntrySummary({
@@ -175,6 +187,7 @@ class EntrySummary {
     required this.url,
     required this.category,
     required this.favourite,
+    required this.hasTotp,
     required this.updatedAt,
   });
 
@@ -186,6 +199,7 @@ class EntrySummary {
       url.hashCode ^
       category.hashCode ^
       favourite.hashCode ^
+      hasTotp.hashCode ^
       updatedAt.hashCode;
 
   @override
@@ -199,5 +213,24 @@ class EntrySummary {
           url == other.url &&
           category == other.category &&
           favourite == other.favourite &&
+          hasTotp == other.hasTotp &&
           updatedAt == other.updatedAt;
+}
+
+class TotpCode {
+  final String code;
+  final int secondsRemaining;
+
+  const TotpCode({required this.code, required this.secondsRemaining});
+
+  @override
+  int get hashCode => code.hashCode ^ secondsRemaining.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TotpCode &&
+          runtimeType == other.runtimeType &&
+          code == other.code &&
+          secondsRemaining == other.secondsRemaining;
 }

@@ -17,6 +17,7 @@ class VaultEntrySummary extends Equatable {
     required this.url,
     this.category = '',
     this.favourite = false,
+    this.hasTotp = false,
   });
 
   final String id;
@@ -25,9 +26,18 @@ class VaultEntrySummary extends Equatable {
   final String url;
   final String category;
   final bool favourite;
+  final bool hasTotp;
 
   @override
-  List<Object?> get props => [id, title, username, url, category, favourite];
+  List<Object?> get props => [
+    id,
+    title,
+    username,
+    url,
+    category,
+    favourite,
+    hasTotp,
+  ];
 }
 
 class VaultEntryDetails extends Equatable {
@@ -40,6 +50,7 @@ class VaultEntryDetails extends Equatable {
     required this.notes,
     this.category = '',
     this.favourite = false,
+    this.totpSecret = '',
   });
 
   final String id;
@@ -50,6 +61,7 @@ class VaultEntryDetails extends Equatable {
   final String notes;
   final String category;
   final bool favourite;
+  final String totpSecret;
 
   @override
   List<Object?> get props => [
@@ -61,6 +73,7 @@ class VaultEntryDetails extends Equatable {
     notes,
     category,
     favourite,
+    totpSecret,
   ];
 }
 
@@ -73,6 +86,7 @@ class NewVaultEntry extends Equatable {
     required this.notes,
     this.category = '',
     this.favourite = false,
+    this.totpSecret = '',
   });
 
   final String title;
@@ -82,6 +96,7 @@ class NewVaultEntry extends Equatable {
   final String notes;
   final String category;
   final bool favourite;
+  final String totpSecret;
 
   @override
   List<Object?> get props => [
@@ -92,5 +107,6 @@ class NewVaultEntry extends Equatable {
     notes,
     category,
     favourite,
+    totpSecret,
   ];
 }

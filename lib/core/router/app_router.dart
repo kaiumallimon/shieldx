@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:shieldx/features/generator/presentation/pages/generator_page.dart';
 import 'package:shieldx/features/settings/presentation/pages/settings_page.dart';
+import 'package:shieldx/features/totp/presentation/pages/totp_page.dart';
 import 'package:shieldx/features/shell/presentation/pages/app_shell_page.dart';
 import 'package:shieldx/features/vault/presentation/pages/entries_page.dart';
 import 'package:shieldx/features/vault/presentation/pages/vault_gate_page.dart';
@@ -9,6 +10,7 @@ abstract final class AppRoutes {
   static const gate = '/';
   static const vault = '/vault';
   static const generator = '/generator';
+  static const totp = '/totp';
   static const settings = '/settings';
 }
 
@@ -37,6 +39,14 @@ GoRouter createAppRouter() {
               GoRoute(
                 path: AppRoutes.generator,
                 builder: (context, state) => const GeneratorPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.totp,
+                builder: (context, state) => const TotpPage(),
               ),
             ],
           ),
