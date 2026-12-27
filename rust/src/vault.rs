@@ -75,10 +75,44 @@ struct VaultFile {
     ciphertext: String,
 }
 
+pub(crate) struct UnlockedVault {
+    kdf: KdfParams,
+    wrapped_key_nonce: String,
+    wrapped_key: String,
+    vault_key: Zeroizing<[u8; KEY_LEN]>,
+    pub data: VaultData,
+}
+
+impl UnlockedVault {
+    pub(crate) fn save(&self) -> Result<String, VaultError> {
+        let plaintext = serde_json::to_vec(&self.data)
+            .map_err(|_| VaultError::SerializationFailed)?;
+        let (vault_nonce, ciphertext) =
+            encrypt(&self.vault_key, &plaintext, VAULT_DATA_AAD)?;
+        let vault_file = VaultFile {
+            version: VAULT_VERSION,
+            kdf: self.kdf.clone(),
+            wrapped_key_nonce: self.wrapped_key_nonce.clone(),
+            wrapped_key: self.wrapped_key.clone(),
+            vault_nonce: STANDARD.encode(vault_nonce),
+            ciphertext: STANDARD.encode(ciphertext),
+        };
+        serde_json::to_string_pretty(&vault_file)
+            .map_err(|_| VaultError::SerializationFailed)
+    }
+}
+
 pub(crate) fn create_vault(
     master_password: &str,
     data: &VaultData,
 ) -> Result<String, VaultError> {
+    Ok(create_vault_session(master_password, data.clone())?.0)
+}
+
+pub(crate) fn create_vault_session(
+    master_password: &str,
+    data: VaultData,
+) -> Result<(String, UnlockedVault), VaultError> {
     if master_password.is_empty() {
         return Err(VaultError::InvalidVault);
     }
@@ -101,29 +135,28 @@ pub(crate) fn create_vault(
     let (wrapped_key_nonce, wrapped_key) =
         encrypt(&master_key, &vault_key[..], WRAPPED_KEY_AAD)?;
 
-    let plaintext =
-        serde_json::to_vec(data).map_err(|_| VaultError::SerializationFailed)?;
-
-    let (vault_nonce, ciphertext) =
-        encrypt(&vault_key, &plaintext, VAULT_DATA_AAD)?;
-
-    let vault_file = VaultFile {
-        version: VAULT_VERSION,
+    let session = UnlockedVault {
         kdf,
         wrapped_key_nonce: STANDARD.encode(wrapped_key_nonce),
         wrapped_key: STANDARD.encode(wrapped_key),
-        vault_nonce: STANDARD.encode(vault_nonce),
-        ciphertext: STANDARD.encode(ciphertext),
+        vault_key,
+        data,
     };
-
-    serde_json::to_string_pretty(&vault_file)
-        .map_err(|_| VaultError::SerializationFailed)
+    let vault_json = session.save()?;
+    Ok((vault_json, session))
 }
 
 pub(crate) fn unlock_vault(
     master_password: &str,
     vault_json: &str,
 ) -> Result<VaultData, VaultError> {
+    Ok(unlock_vault_session(master_password, vault_json)?.data)
+}
+
+pub(crate) fn unlock_vault_session(
+    master_password: &str,
+    vault_json: &str,
+) -> Result<UnlockedVault, VaultError> {
     let vault_file: VaultFile =
         serde_json::from_str(vault_json).map_err(|_| VaultError::InvalidVault)?;
 
@@ -164,7 +197,16 @@ pub(crate) fn unlock_vault(
         VAULT_DATA_AAD,
     )?;
 
-    serde_json::from_slice(&plaintext).map_err(|_| VaultError::InvalidVault)
+    let data: VaultData =
+        serde_json::from_slice(&plaintext).map_err(|_| VaultError::InvalidVault)?;
+
+    Ok(UnlockedVault {
+        kdf: vault_file.kdf,
+        wrapped_key_nonce: vault_file.wrapped_key_nonce,
+        wrapped_key: vault_file.wrapped_key,
+        vault_key,
+        data,
+    })
 }
 
 fn derive_master_key(
@@ -199,7 +241,7 @@ fn encrypt(
     let mut nonce = [0u8; NONCE_LEN];
     fill_random(&mut nonce)?;
 
-    let cipher = XChaCha20Poly1305::new(Key::try_from(key.as_slice()).expect("key length is fixed"));
+    let cipher = XChaCha20Poly1305::new(&Key::try_from(key.as_slice()).expect("key length is fixed"));
 
     let ciphertext = cipher
         .encrypt(
@@ -220,7 +262,7 @@ fn decrypt(
     ciphertext: &[u8],
     aad: &[u8],
 ) -> Result<Vec<u8>, VaultError> {
-    let cipher = XChaCha20Poly1305::new(Key::try_from(key.as_slice()).expect("key length is fixed"));
+    let cipher = XChaCha20Poly1305::new(&Key::try_from(key.as_slice()).expect("key length is fixed"));
 
     cipher
         .decrypt(
