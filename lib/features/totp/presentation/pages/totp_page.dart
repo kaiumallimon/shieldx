@@ -45,18 +45,6 @@ class TotpPage extends StatelessWidget {
                   if (entries.isEmpty)
                     _emptyState(context)
                   else ...[
-                    Text(
-                      'ONE-TIME CODES',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 0.6,
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.45,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
                     Container(
                       decoration: BoxDecoration(
                         color: theme.colorScheme.surface,
