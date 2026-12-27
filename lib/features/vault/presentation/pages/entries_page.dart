@@ -1,4 +1,5 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:shieldx/core/widgets/app_search_field.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shieldx/core/router/app_router.dart';
@@ -61,7 +62,6 @@ class _EntriesPageState extends State<EntriesPage> {
         final usedCategories = vaultCategories
             .where((c) => allEntries.any((e) => e.category == c))
             .toList();
-        final isDark = Theme.of(context).brightness == Brightness.dark;
 
         return Scaffold(
           extendBodyBehindAppBar: true,
@@ -92,31 +92,9 @@ class _EntriesPageState extends State<EntriesPage> {
                     onAddEntry: () => showAddEntrySheet(context),
                   ),
                   const SizedBox(height: 20),
-                  TextField(
+                  AppSearchField(
+                    hintText: 'Search entries',
                     onChanged: (value) => setState(() => _query = value),
-                    style: const TextStyle(fontSize: 14),
-                    decoration: InputDecoration(
-                      hintText: 'Search entries',
-                      prefixIcon: const Icon(
-                        FluentIcons.search_24_regular,
-                        size: 20,
-                      ),
-                      filled: true,
-                      fillColor: const Color(0xFF767680)
-                          .withValues(alpha: isDark ? 0.24 : 0.12),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(999),
-                        borderSide: BorderSide.none,
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(999),
-                        borderSide: BorderSide.none,
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(999),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
                   ),
                   if (allEntries.isNotEmpty) ...[
                     const SizedBox(height: 14),

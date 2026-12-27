@@ -1,4 +1,5 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:shieldx/core/widgets/app_search_field.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
@@ -73,34 +74,9 @@ class _TotpPageState extends State<TotpPage> {
                   if (entries.isEmpty)
                     _emptyState(context)
                   else ...[
-                    TextField(
+                    AppSearchField(
+                      hintText: 'Search codes',
                       onChanged: (value) => setState(() => _query = value),
-                      style: const TextStyle(fontSize: 14),
-                      decoration: InputDecoration(
-                        hintText: 'Search codes',
-                        prefixIcon: const Icon(
-                          FluentIcons.search_24_regular,
-                          size: 20,
-                        ),
-                        filled: true,
-                        fillColor: const Color(0xFF767680).withValues(
-                          alpha: theme.brightness == Brightness.dark
-                              ? 0.24
-                              : 0.12,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(999),
-                          borderSide: BorderSide.none,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(999),
-                          borderSide: BorderSide.none,
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(999),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
                     ),
                     const SizedBox(height: 14),
                     SingleChildScrollView(
