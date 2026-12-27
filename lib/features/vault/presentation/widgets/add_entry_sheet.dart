@@ -87,6 +87,13 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
     setState(() => _password.text = generated);
   }
 
+  String get _normalizedUrl {
+    final url = _url.text.trim();
+    if (url.isEmpty || url == 'https://') return '';
+    if (url.contains('://')) return url;
+    return 'https://$url';
+  }
+
   void _save() {
     Navigator.pop(
       context,
@@ -94,7 +101,7 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
         title: _title.text,
         username: _username.text,
         password: _password.text,
-        url: _url.text.trim() == 'https://' ? '' : _url.text,
+        url: _normalizedUrl,
         notes: _notes.text,
         category: _category,
         favourite: _favourite,
