@@ -11,7 +11,7 @@ class GeneratorPage extends StatelessWidget {
       extendBodyBehindAppBar: true,
       appBar: const AppTopBar(title: 'Generator'),
       body: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 70, 16, 120),
+        padding: const EdgeInsets.fromLTRB(16, 90, 16, 120),
         itemCount: 30,
         separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) => ListTile(

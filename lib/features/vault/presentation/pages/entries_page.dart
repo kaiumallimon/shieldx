@@ -77,7 +77,7 @@ class _EntriesPageState extends State<EntriesPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 66, 16, 120),
+                padding: const EdgeInsets.fromLTRB(16, 90, 16, 120),
                 children: [
                   TextField(
                     onChanged: (value) => setState(() => _query = value),
