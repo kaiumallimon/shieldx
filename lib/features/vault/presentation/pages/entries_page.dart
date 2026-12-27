@@ -66,14 +66,6 @@ class _EntriesPageState extends State<EntriesPage> {
               ),
             ],
           ),
-          floatingActionButton: Padding(
-            padding: const EdgeInsets.only(bottom: 84),
-            child: FloatingActionButton.extended(
-              onPressed: () => showAddEntrySheet(context),
-              icon: const Icon(FluentIcons.add_24_regular),
-              label: const Text('Add entry'),
-            ),
-          ),
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
