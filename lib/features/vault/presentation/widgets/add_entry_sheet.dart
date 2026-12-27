@@ -7,6 +7,7 @@ import 'package:shieldx/core/widgets/sliding_pills.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/generator/presentation/widgets/password_strength.dart';
+import 'package:shieldx/features/totp/presentation/pages/qr_scanner_page.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/src/rust/api/generator_api.dart';
 
@@ -111,6 +112,17 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
     if (url.isEmpty || url == 'https://') return '';
     if (url.contains('://')) return url;
     return 'https://$url';
+  }
+
+  Future<void> _scanQr() async {
+    final scanned = await scanTotpQr(context);
+    if (!mounted || scanned == null) return;
+    setState(() {
+      _totpSecret.text = scanned.secret;
+      _totpError = null;
+      if (_title.text.trim().isEmpty) _title.text = scanned.title;
+      if (_username.text.trim().isEmpty) _username.text = scanned.username;
+    });
   }
 
   void _save() {
@@ -280,6 +292,9 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
               },
               hintText: 'Base32 secret from the site',
               prefixIcon: FluentIcons.shield_keyhole_24_regular,
+              suffixIcon: FluentIcons.qr_code_24_regular,
+              suffixTooltip: 'Scan QR code',
+              onSuffixTap: _scanQr,
             ),
           ],
           if (!widget.totpOnly && !widget.titleUsernameOnly) ...[

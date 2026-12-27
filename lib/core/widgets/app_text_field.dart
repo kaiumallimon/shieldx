@@ -20,6 +20,9 @@ class AppTextField extends StatefulWidget {
     this.textInputAction,
     this.onSubmitted,
     this.onChanged,
+    this.suffixIcon,
+    this.onSuffixTap,
+    this.suffixTooltip,
     this.minLines,
     this.maxLines = 1,
   });
@@ -38,6 +41,9 @@ class AppTextField extends StatefulWidget {
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
+  final IconData? suffixIcon;
+  final VoidCallback? onSuffixTap;
+  final String? suffixTooltip;
   final int? minLines;
   final int? maxLines;
 
@@ -146,7 +152,17 @@ class _AppTextFieldState extends State<AppTextField> {
                     size: 20,
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.45),
                   ),
-            suffixIcon: widget.showVisibilityToggle
+            suffixIcon: widget.suffixIcon != null
+                ? IconButton(
+                    tooltip: widget.suffixTooltip,
+                    onPressed: widget.onSuffixTap,
+                    icon: Icon(
+                      widget.suffixIcon,
+                      size: 20,
+                      color: const Color(0xFF007AFF),
+                    ),
+                  )
+                : widget.showVisibilityToggle
                 ? IconButton(
                     tooltip: _obscured ? 'Show password' : 'Hide password',
                     onPressed: () => setState(() => _obscured = !_obscured),
