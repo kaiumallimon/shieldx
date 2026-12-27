@@ -23,11 +23,15 @@ class _ModalSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    // Gesture bar / home indicator height; keep the sheet clear of it.
+    final gestureInset = bottomInset > 0
+        ? 0.0
+        : MediaQuery.viewPaddingOf(context).bottom;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(12, 0, 12, 12 + bottomInset),
+      padding: EdgeInsets.fromLTRB(12, 0, 12, 16 + bottomInset + gestureInset),
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
