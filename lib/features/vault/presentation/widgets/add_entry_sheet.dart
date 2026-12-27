@@ -146,6 +146,7 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
           AppTextField(
             controller: _title,
             label: 'Title',
+            required: true,
             hintText: 'e.g. GitHub',
             autofocus: true,
           ),
