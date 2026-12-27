@@ -245,6 +245,15 @@ class SettingsPage extends StatelessWidget {
     );
     final path = picked.isEmpty ? null : picked.single.path;
     if (path == null || !context.mounted) return;
+    if (!await rust.validateVaultFile(path: path)) {
+      showAppSnackBar(
+        null,
+        'That file is not a valid ShieldX vault.',
+        messenger: messenger,
+      );
+      return;
+    }
+    if (!context.mounted) return;
     final confirmed = await showModalSheet<bool>(
       context: context,
       builder: (_) => const _ConfirmSheet(
@@ -257,7 +266,11 @@ class SettingsPage extends StatelessWidget {
     );
     if (confirmed != true) return;
     final destination = File(await _vaultPath());
-    await File(path).copy(destination.path);
+    final temp = File('${destination.path}.importing');
+    await File(path).copy(temp.path);
+    await temp.rename(destination.path);
+    // The stored biometric password belongs to the old vault.
+    await BiometricUnlock.disable();
     bloc.add(const VaultLockRequested());
     router.go(AppRoutes.gate);
     showAppSnackBar(

@@ -7,7 +7,6 @@
 // ignore_for_file: argument_type_not_assignable
 
 import 'api/generator_api.dart';
-import 'api/simple.dart';
 import 'api/vault_api.dart';
 
 import 'dart:async';

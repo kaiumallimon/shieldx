@@ -10,6 +10,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These functions are ignored because they are not marked as `pub`: `generate_id`, `lock_session`, `locked_error`, `now_seconds`, `write_vault_file`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `from`, `from`
 
+Future<bool> validateVaultFile({required String path}) =>
+    RustLib.instance.api.crateApiVaultApiValidateVaultFile(path: path);
+
 Future<bool> vaultExists({required String path}) =>
     RustLib.instance.api.crateApiVaultApiVaultExists(path: path);
 

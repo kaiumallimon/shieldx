@@ -5,7 +5,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::totp;
 use crate::vault::{
-    create_vault_session, unlock_vault_session, UnlockedVault, VaultData, VaultEntry,
+    create_vault_session, unlock_vault_session, validate_vault_json, UnlockedVault,
+    VaultData, VaultEntry,
 };
 
 static SESSION: Mutex<Option<UnlockedVault>> = Mutex::new(None);
@@ -70,6 +71,12 @@ impl From<&VaultEntry> for EntryDetails {
             updated_at: entry.updated_at,
         }
     }
+}
+
+pub fn validate_vault_file(path: String) -> bool {
+    fs::read_to_string(&path)
+        .map(|json| validate_vault_json(&json))
+        .unwrap_or(false)
 }
 
 pub fn vault_exists(path: String) -> bool {

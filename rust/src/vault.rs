@@ -81,6 +81,31 @@ struct VaultFile {
     ciphertext: String,
 }
 
+/// Structural check only: right shape, version, and field sizes.
+/// Does not need the master password, so import can reject a bad file
+/// before it replaces the current vault.
+pub(crate) fn validate_vault_json(vault_json: &str) -> bool {
+    let Ok(file) = serde_json::from_str::<VaultFile>(vault_json) else {
+        return false;
+    };
+    if file.version != VAULT_VERSION {
+        return false;
+    }
+    // Bound KDF params so a hostile file cannot make unlock allocate
+    // unbounded memory or run forever.
+    if !(8_192..=1_048_576).contains(&file.kdf.m_cost_kib)
+        || !(1..=10).contains(&file.kdf.t_cost)
+        || !(1..=8).contains(&file.kdf.p_cost)
+    {
+        return false;
+    }
+    decode_exact::<SALT_LEN>(&file.kdf.salt).is_ok()
+        && decode_exact::<NONCE_LEN>(&file.wrapped_key_nonce).is_ok()
+        && decode_exact::<NONCE_LEN>(&file.vault_nonce).is_ok()
+        && decode(&file.wrapped_key).is_ok_and(|key| key.len() == KEY_LEN + 16)
+        && decode(&file.ciphertext).is_ok_and(|data| data.len() > 16)
+}
+
 pub(crate) struct UnlockedVault {
     kdf: KdfParams,
     wrapped_key_nonce: String,
