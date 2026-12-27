@@ -1,7 +1,8 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppTheme {
-  static const seed = Color(0xFF007AFF);
+  static const seed = CupertinoColors.activeBlue;
 
   static ThemeData get light => _build(Brightness.light);
   static ThemeData get dark => _build(Brightness.dark);
