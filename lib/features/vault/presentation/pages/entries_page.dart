@@ -21,8 +21,32 @@ class EntriesPage extends StatefulWidget {
 }
 
 class _EntriesPageState extends State<EntriesPage> {
+  static const _pageSize = 20;
+
   String _query = '';
   String _filter = ''; // '' = all, 'favourites', or a category name
+  int _visibleCount = _pageSize;
+  final _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 400) {
+      setState(() => _visibleCount += _pageSize);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +88,7 @@ class _EntriesPageState extends State<EntriesPage> {
         final usedCategories = vaultCategories
             .where((c) => allEntries.any((e) => e.category == c))
             .toList();
+        final visible = entries.take(_visibleCount).toList();
 
         return Scaffold(
           extendBodyBehindAppBar: true,
@@ -82,6 +107,7 @@ class _EntriesPageState extends State<EntriesPage> {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               child: ListView(
+                controller: _scrollController,
                 padding: EdgeInsets.fromLTRB(
                   16,
                   MediaQuery.paddingOf(context).top + 66,
@@ -96,7 +122,10 @@ class _EntriesPageState extends State<EntriesPage> {
                   const SizedBox(height: 20),
                   AppSearchField(
                     hintText: 'Search entries',
-                    onChanged: (value) => setState(() => _query = value),
+                    onChanged: (value) => setState(() {
+                      _query = value;
+                      _visibleCount = _pageSize;
+                    }),
                   ),
                   if (allEntries.isNotEmpty) ...[
                     const SizedBox(height: 14),
@@ -121,13 +150,14 @@ class _EntriesPageState extends State<EntriesPage> {
                           'favourites' => 1,
                           _ => 2 + usedCategories.indexOf(_filter),
                         },
-                        onChanged: (index) => setState(
-                          () => _filter = switch (index) {
+                        onChanged: (index) => setState(() {
+                          _filter = switch (index) {
                             0 => '',
                             1 => 'favourites',
                             _ => usedCategories[index - 2],
-                          },
-                        ),
+                          };
+                          _visibleCount = _pageSize;
+                        }),
                       ),
                     ),
                   ],
@@ -163,7 +193,7 @@ class _EntriesPageState extends State<EntriesPage> {
                         borderRadius: BorderRadius.circular(26),
                         child: Column(
                           children: [
-                            for (var i = 0; i < entries.length; i++) ...[
+                            for (var i = 0; i < visible.length; i++) ...[
                               if (i > 0)
                                 Divider(
                                   height: 1,
@@ -173,11 +203,11 @@ class _EntriesPageState extends State<EntriesPage> {
                                       .withValues(alpha: 0.08),
                                 ),
                               EntryTile(
-                                entry: entries[i],
+                                entry: visible[i],
                                 isFirst: i == 0,
-                                isLast: i == entries.length - 1,
+                                isLast: i == visible.length - 1,
                                 onTap: () => context.read<VaultBloc>().add(
-                                  VaultEntryOpened(entries[i].id),
+                                  VaultEntryOpened(visible[i].id),
                                 ),
                               ),
                             ],
