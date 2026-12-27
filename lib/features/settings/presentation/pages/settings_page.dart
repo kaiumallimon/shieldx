@@ -31,7 +31,6 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final settings = context.watch<SettingsCubit>().state;
     final vaultState = context.watch<VaultBloc>().state;
     final entryCount = vaultState is VaultUnlocked
@@ -213,7 +212,10 @@ class SettingsPage extends StatelessWidget {
       // succeeded alone is rolled back on failure.
       final results = await Future.wait<bool>([
         SyncService.instance
-            .changeAuthKey(currentPassword: result.$1, newPassword: result.$2)
+            .changeAuthKey(
+              currentPassword: result.$1,
+              newPassword: result.$2,
+            )
             .then((value) {
               syncUpdated = value;
               return true;
@@ -747,7 +749,8 @@ class _PickerSheet extends StatelessWidget {
                     for (var i = 0; i < options.length; i++) ...[
                       if (i > 0) const Divider(height: 1, indent: 18),
                       InkWell(
-                        onTap: () => Navigator.of(context).pop(options[i].$1),
+                        onTap: () =>
+                            Navigator.of(context).pop(options[i].$1),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 18,
@@ -1119,7 +1122,11 @@ class _AboutSheet extends StatelessWidget {
                 color: const Color(0xFF007AFF).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, size: 20, color: Color(0xFF007AFF)),
+              child: Icon(
+                icon,
+                size: 20,
+                color: Color(0xFF007AFF),
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
