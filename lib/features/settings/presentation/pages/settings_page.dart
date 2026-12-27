@@ -134,23 +134,13 @@ class SettingsPage extends StatelessWidget {
               _Section(
                 title: 'ABOUT',
                 children: [
-                  const _ValueRow(
+                  _ValueRow(
                     icon: FluentIcons.info_24_regular,
-                    label: 'ShieldX',
+                    label: 'About ShieldX',
                     value: '0.1.0',
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
-                    child: Text(
-                      'Local-first. Optional sync uploads only your encrypted vault.\n'
-                      'Argon2id key derivation, XChaCha20-Poly1305 encryption.',
-                      style: TextStyle(
-                        fontSize: 13,
-                        height: 1.5,
-                        color: theme.colorScheme.onSurface.withValues(
-                          alpha: 0.6,
-                        ),
-                      ),
+                    onTap: () => showModalSheet<void>(
+                      context: context,
+                      builder: (_) => const _AboutSheet(),
                     ),
                   ),
                 ],
@@ -1102,6 +1092,152 @@ class _ConfirmPasswordSheetState extends State<_ConfirmPasswordSheet> {
           FilledButton(
             onPressed: () => Navigator.of(context).pop(_controller.text),
             child: const Text('Enable'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AboutSheet extends StatelessWidget {
+  const _AboutSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.colorScheme.onSurface.withValues(alpha: 0.6);
+    Widget feature(IconData icon, String title, String body) {
+      return Padding(
+        padding: const EdgeInsets.only(top: 18),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: const Color(0xFF007AFF).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, size: 20, color: Color(0xFF007AFF)),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    body,
+                    style: TextStyle(fontSize: 13, height: 1.5, color: muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 18, 24, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'About ShieldX',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Close',
+                onPressed: () => Navigator.of(context).pop(),
+                style: IconButton.styleFrom(
+                  backgroundColor: theme.colorScheme.onSurface.withValues(
+                    alpha: 0.08,
+                  ),
+                ),
+                icon: const Icon(FluentIcons.dismiss_24_regular, size: 18),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Center(
+            child: Container(
+              width: 72,
+              height: 72,
+              decoration: const BoxDecoration(
+                color: Color(0xFF007AFF),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                FluentIcons.shield_keyhole_24_filled,
+                size: 36,
+                color: Colors.white,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'ShieldX',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Version 0.1.0',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13, color: muted),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'A local-first password manager. Your vault is encrypted '
+            'on this device and only your master password can open it. '
+            'No account is required, and nothing leaves your phone '
+            'unless you turn on sync.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, height: 1.55, color: muted),
+          ),
+          feature(
+            FluentIcons.lock_closed_24_regular,
+            'Encrypted on device',
+            'Argon2id key derivation and XChaCha20-Poly1305 encryption, '
+                'in a Rust core. The vault file is useless without your '
+                'master password.',
+          ),
+          feature(
+            FluentIcons.fingerprint_24_regular,
+            'Fingerprint unlock',
+            'Your master password stays in the device keystore and is '
+                'only released after a fingerprint check.',
+          ),
+          feature(
+            FluentIcons.cloud_sync_24_regular,
+            'Optional encrypted sync',
+            'Sync uploads only the encrypted vault. The server never '
+                'sees your passwords or your master password, and a '
+                'forgotten master password cannot be recovered.',
+          ),
+          feature(
+            FluentIcons.timer_24_regular,
+            'Built-in authenticator',
+            'One-time codes live beside your passwords, with QR '
+                'scanning to add them.',
           ),
         ],
       ),
