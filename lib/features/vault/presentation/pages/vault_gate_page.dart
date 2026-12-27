@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
 import 'package:shieldx/features/vault/presentation/pages/entries_page.dart';
 
@@ -48,7 +49,6 @@ class _LockedView extends StatefulWidget {
 class _LockedViewState extends State<_LockedView> {
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
-  bool _obscure = true;
   String? _localError;
 
   @override
@@ -112,9 +112,12 @@ class _LockedViewState extends State<_LockedView> {
                   style: TextStyle(color: Colors.grey.shade400, height: 1.4),
                 ),
                 const SizedBox(height: 28),
-                TextField(
+                AppTextField(
                   controller: _passwordController,
-                  obscureText: _obscure,
+                  label: 'Master password',
+                  prefixIcon: Icons.lock_outline,
+                  obscureText: true,
+                  showVisibilityToggle: true,
                   autofocus: true,
                   textInputAction: exists
                       ? TextInputAction.done
@@ -122,30 +125,17 @@ class _LockedViewState extends State<_LockedView> {
                   onSubmitted: (_) {
                     if (exists) _submit();
                   },
-                  decoration: InputDecoration(
-                    labelText: 'Master password',
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: IconButton(
-                      onPressed: () => setState(() => _obscure = !_obscure),
-                      icon: Icon(
-                        _obscure
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                      ),
-                    ),
-                  ),
                 ),
                 if (!exists) ...[
                   const SizedBox(height: 14),
-                  TextField(
+                  AppTextField(
                     controller: _confirmController,
-                    obscureText: _obscure,
+                    label: 'Confirm master password',
+                    prefixIcon: Icons.lock_outline,
+                    obscureText: true,
+                    showVisibilityToggle: true,
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _submit(),
-                    decoration: const InputDecoration(
-                      labelText: 'Confirm master password',
-                      prefixIcon: Icon(Icons.lock_outline),
-                    ),
                   ),
                 ],
                 if (error != null) ...[

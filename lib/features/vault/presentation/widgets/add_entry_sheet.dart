@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
@@ -83,39 +84,31 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
             ],
           ),
           const SizedBox(height: 20),
-          TextField(
-            controller: _title,
-            autofocus: true,
-            decoration: const InputDecoration(labelText: 'Title'),
-          ),
+          AppTextField(controller: _title, label: 'Title', autofocus: true),
           const SizedBox(height: 12),
-          TextField(
-            controller: _username,
-            decoration: const InputDecoration(labelText: 'Username'),
-          ),
+          AppTextField(controller: _username, label: 'Username'),
           const SizedBox(height: 12),
-          TextField(
+          AppTextField(
             controller: _password,
+            label: 'Password',
             obscureText: true,
-            decoration: const InputDecoration(labelText: 'Password'),
+            showVisibilityToggle: true,
           ),
           const SizedBox(height: 12),
-          TextField(
+          AppTextField(
             controller: _url,
-            decoration: const InputDecoration(labelText: 'URL'),
+            label: 'URL',
+            keyboardType: TextInputType.url,
           ),
           const SizedBox(height: 12),
-          TextField(
+          AppTextField(
             controller: _notes,
+            label: 'Notes',
+            hintText: 'Write notes here...',
             minLines: 5,
             maxLines: 8,
             keyboardType: TextInputType.multiline,
             textInputAction: TextInputAction.newline,
-            decoration: const InputDecoration(
-              labelText: 'Notes',
-              hintText: 'Write notes here...',
-              alignLabelWithHint: true,
-            ),
           ),
           const SizedBox(height: 20),
           FilledButton(onPressed: _save, child: const Text('Save entry')),
