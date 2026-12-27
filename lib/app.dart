@@ -46,7 +46,7 @@ class _ShieldXAppState extends State<ShieldXApp> {
           builder: (context, settings) {
             return MaterialApp.router(
               routerConfig: _router,
-              scrollBehavior: const MaterialScrollBehavior().copyWith(
+              scrollBehavior: const _BouncingScrollBehavior().copyWith(
                 dragDevices: {
                   PointerDeviceKind.touch,
                   PointerDeviceKind.mouse,
@@ -142,5 +142,15 @@ class _AutoLockState extends State<_AutoLock> with WidgetsBindingObserver {
         child: widget.child,
       ),
     );
+  }
+}
+
+/// Bouncing physics everywhere, keeping mouse/trackpad drag scrolling.
+class _BouncingScrollBehavior extends MaterialScrollBehavior {
+  const _BouncingScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
   }
 }
