@@ -79,18 +79,6 @@ class _EntriesPageState extends State<EntriesPage> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 66, 16, 120),
                 children: [
-                  Text(
-                    allEntries.length == 1
-                        ? '1 entry · Locked with Argon2id'
-                        : '${allEntries.length} entries · Locked with Argon2id',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Theme.of(context).colorScheme.onSurface
-                          .withValues(alpha: 0.55),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
                     onChanged: (value) => setState(() => _query = value),
                     style: const TextStyle(fontSize: 14),
                     decoration: InputDecoration(
