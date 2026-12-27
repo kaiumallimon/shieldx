@@ -1,5 +1,6 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shieldx/core/widgets/app_top_bar.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});

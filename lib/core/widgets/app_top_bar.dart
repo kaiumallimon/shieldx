@@ -1,0 +1,174 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+class AppTopBarAction {
+  const AppTopBarAction({
+    required this.icon,
+    required this.onPressed,
+    this.tooltip,
+    this.isDestructive = false,
+  });
+
+  final IconData icon;
+  final VoidCallback onPressed;
+  final String? tooltip;
+  final bool isDestructive;
+}
+
+/// iOS 26 style top bar inspired by MediTouch: content floats over a color
+/// fade (solid at the top, transparent below the bar). No backdrop blur, so
+/// scrolling stays smooth.
+class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
+  const AppTopBar({
+    super.key,
+    required this.title,
+    this.actions = const [],
+    this.onBack,
+    this.centerTitle,
+  });
+
+  final String title;
+  final List<AppTopBarAction> actions;
+  final VoidCallback? onBack;
+  final bool? centerTitle;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(54);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final bg = theme.scaffoldBackgroundColor;
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final shouldCenter = centerTitle ?? onBack != null;
+
+    return SizedBox(
+      height: topPadding + 54,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: topPadding + 54 + 24,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      bg.withValues(alpha: 1),
+                      bg.withValues(alpha: 1),
+                      bg.withValues(alpha: 0.96),
+                      bg.withValues(alpha: 0.84),
+                      bg.withValues(alpha: 0.60),
+                      bg.withValues(alpha: 0.30),
+                      bg.withValues(alpha: 0),
+                    ],
+                    stops: const [0, 0.42, 0.58, 0.70, 0.82, 0.92, 1],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: SizedBox(
+                height: 46,
+                child: Row(
+                  children: [
+                    if (onBack != null) ...[
+                      _circleButton(
+                        context,
+                        icon: FluentIcons.chevron_left_24_regular,
+                        onPressed: onBack!,
+                        isDark: isDark,
+                      ),
+                      const SizedBox(width: 10),
+                    ],
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: shouldCenter
+                            ? TextAlign.center
+                            : TextAlign.start,
+                        style: TextStyle(
+                          fontSize: shouldCenter ? 20 : 22,
+                          fontWeight: FontWeight.w700,
+                          color: theme.colorScheme.onSurface,
+                          letterSpacing: -0.4,
+                        ),
+                      ),
+                    ),
+                    for (final action in actions.take(3)) ...[
+                      const SizedBox(width: 8),
+                      _circleButton(
+                        context,
+                        icon: action.icon,
+                        onPressed: action.onPressed,
+                        isDark: isDark,
+                        tooltip: action.tooltip,
+                        isDestructive: action.isDestructive,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _circleButton(
+    BuildContext context, {
+    required IconData icon,
+    required VoidCallback onPressed,
+    required bool isDark,
+    String? tooltip,
+    bool isDestructive = false,
+  }) {
+    final button = InkWell(
+      onTap: onPressed,
+      borderRadius: BorderRadius.circular(100),
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF2C2C2E) : Colors.white,
+          borderRadius: BorderRadius.circular(100),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.14)
+                : Colors.black.withValues(alpha: 0.08),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Center(
+          child: Icon(
+            icon,
+            size: 18,
+            color: isDestructive
+                ? const Color(0xFFFF453A)
+                : Theme.of(context).colorScheme.onSurface,
+          ),
+        ),
+      ),
+    );
+    return tooltip == null ? button : Tooltip(message: tooltip, child: button);
+  }
+}

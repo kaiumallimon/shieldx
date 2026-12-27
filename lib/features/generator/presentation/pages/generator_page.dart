@@ -1,5 +1,6 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shieldx/core/widgets/app_top_bar.dart';
 
 class GeneratorPage extends StatelessWidget {
   const GeneratorPage({super.key});
@@ -7,9 +8,10 @@ class GeneratorPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Generator')),
+      extendBodyBehindAppBar: true,
+      appBar: const AppTopBar(title: 'Generator'),
       body: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
+        padding: const EdgeInsets.fromLTRB(16, 70, 16, 120),
         itemCount: 30,
         separatorBuilder: (_, _) => const SizedBox(height: 10),
         itemBuilder: (context, index) => ListTile(
