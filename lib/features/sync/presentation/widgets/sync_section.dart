@@ -82,6 +82,56 @@ class _SyncSectionState extends State<SyncSection> {
   }
 
   Future<void> _signOut() async {
+    final confirmed = await showModalSheet<bool>(
+      context: context,
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Sign out of sync?', style: theme.textTheme.titleLarge),
+              const SizedBox(height: 6),
+              Text(
+                'Sync will stop on this device until you sign in '
+                'again. Your local vault and the server copy stay '
+                'as they are.',
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 18),
+              FilledButton(
+                onPressed: () => Navigator.of(sheetContext).pop(true),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFD70015),
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Sign out'),
+              ),
+              const SizedBox(height: 10),
+              FilledButton(
+                onPressed: () => Navigator.of(sheetContext).pop(false),
+                style: FilledButton.styleFrom(
+                  backgroundColor: theme.colorScheme.primary.withValues(
+                    alpha: 0.12,
+                  ),
+                  foregroundColor: theme.colorScheme.primary,
+                  overlayColor: Colors.transparent,
+                  shadowColor: Colors.transparent,
+                  splashFactory: NoSplash.splashFactory,
+                ),
+                child: const Text('Cancel'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+    if (confirmed != true || !mounted) return;
     await SyncService.instance.signOut();
     if (!mounted) return;
     setState(() => _account = null);
