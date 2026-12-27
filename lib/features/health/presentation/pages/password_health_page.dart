@@ -35,7 +35,9 @@ class _PasswordHealthPageState extends State<PasswordHealthPage> {
   @override
   void initState() {
     super.initState();
-    AppTopBar.fadeVisible.value = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      AppTopBar.fadeVisible.value = true;
+    });
     _analyze();
   }
 
@@ -66,7 +68,7 @@ class _PasswordHealthPageState extends State<PasswordHealthPage> {
           _Issue(
             entry,
             'Same password as ${byPassword[entry.password]!.length - 1} '
-                'other ${byPassword[entry.password]!.length - 1 == 1 ? 'entry' : 'entries'}',
+            'other ${byPassword[entry.password]!.length - 1 == 1 ? 'entry' : 'entries'}',
             1,
           ),
         );
@@ -85,9 +87,22 @@ class _PasswordHealthPageState extends State<PasswordHealthPage> {
   String? _weakReason(String password) {
     if (password.isEmpty) return 'No password saved';
     const common = {
-      'password', 'password123', '123456', '12345678', '123456789',
-      'qwerty', 'letmein', 'admin', 'iloveyou', 'monkey', 'dragon',
-      'football', 'sunshine', 'master', 'shadow', 'superman',
+      'password',
+      'password123',
+      '123456',
+      '12345678',
+      '123456789',
+      'qwerty',
+      'letmein',
+      'admin',
+      'iloveyou',
+      'monkey',
+      'dragon',
+      'football',
+      'sunshine',
+      'master',
+      'shadow',
+      'superman',
     };
     if (common.contains(password.toLowerCase())) {
       return 'Very common password';
@@ -116,126 +131,125 @@ class _PasswordHealthPageState extends State<PasswordHealthPage> {
     final score = _total == 0 ? 100 : (_healthy * 100 ~/ _total);
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppTopBar(
-        title: 'Password health',
-        onBack: () => context.pop(),
-      ),
+      appBar: AppTopBar(title: 'Password health', onBack: () => context.pop()),
       body: NotificationListener<ScrollNotification>(
         onNotification: (notification) {
-          AppTopBar.fadeVisible.value = true;
+          if (!AppTopBar.fadeVisible.value) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              AppTopBar.fadeVisible.value = true;
+            });
+          }
           return false;
         },
         child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: issues == null
-              ? const Center(child: AppLoading())
-              : ListView(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    MediaQuery.paddingOf(context).top + 66,
-                    16,
-                    40,
-                  ),
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.surface,
-                        borderRadius: BorderRadius.circular(26),
-                      ),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 76,
-                            height: 76,
-                            child: Stack(
-                              fit: StackFit.expand,
-                              children: [
-                                CircularProgressIndicator(
-                                  value: score / 100,
-                                  strokeWidth: 7,
-                                  backgroundColor: theme
-                                      .colorScheme
-                                      .onSurface
-                                      .withValues(alpha: 0.08),
-                                  color: score >= 80
-                                      ? const Color(0xFF30D158)
-                                      : score >= 50
-                                      ? const Color(0xFFFF9F0A)
-                                      : const Color(0xFFFF453A),
-                                ),
-                                Center(
-                                  child: Text(
-                                    '$score',
-                                    style: theme.textTheme.titleLarge
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(width: 18),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _total == 0
-                                      ? 'No passwords yet'
-                                      : issues.isEmpty
-                                      ? 'All passwords look healthy'
-                                      : '${issues.length} ${issues.length == 1 ? 'issue' : 'issues'} to fix',
-                                  style: theme.textTheme.titleMedium
-                                      ?.copyWith(fontWeight: FontWeight.w700),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  '$_healthy of $_total passwords are '
-                                  'strong and unique. Checked locally; '
-                                  'nothing leaves this device.',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    height: 1.45,
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.6),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: issues == null
+                ? const Center(child: AppLoading())
+                : ListView(
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      MediaQuery.paddingOf(context).top + 66,
+                      16,
+                      40,
                     ),
-                    if (issues.isNotEmpty) ...[
-                      const SizedBox(height: 24),
+                    children: [
                       Container(
+                        padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
                           color: theme.colorScheme.surface,
                           borderRadius: BorderRadius.circular(26),
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(26),
-                          child: Material(
-                            type: MaterialType.transparency,
-                            child: Column(
-                              children: [
-                                for (var i = 0; i < issues.length; i++) ...[
-                                  if (i > 0)
-                                    const Divider(height: 1, indent: 56),
-                                  _issueRow(theme, issues[i]),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 76,
+                              height: 76,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  CircularProgressIndicator(
+                                    value: score / 100,
+                                    strokeWidth: 7,
+                                    backgroundColor: theme.colorScheme.onSurface
+                                        .withValues(alpha: 0.08),
+                                    color: score >= 80
+                                        ? const Color(0xFF30D158)
+                                        : score >= 50
+                                        ? const Color(0xFFFF9F0A)
+                                        : const Color(0xFFFF453A),
+                                  ),
+                                  Center(
+                                    child: Text(
+                                      '$score',
+                                      style: theme.textTheme.titleLarge
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                  ),
                                 ],
-                              ],
+                              ),
+                            ),
+                            const SizedBox(width: 18),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    _total == 0
+                                        ? 'No passwords yet'
+                                        : issues.isEmpty
+                                        ? 'All passwords look healthy'
+                                        : '${issues.length} ${issues.length == 1 ? 'issue' : 'issues'} to fix',
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w700),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    '$_healthy of $_total passwords are '
+                                    'strong and unique. Checked locally; '
+                                    'nothing leaves this device.',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      height: 1.45,
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.6),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (issues.isNotEmpty) ...[
+                        const SizedBox(height: 24),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surface,
+                            borderRadius: BorderRadius.circular(26),
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(26),
+                            child: Material(
+                              type: MaterialType.transparency,
+                              child: Column(
+                                children: [
+                                  for (var i = 0; i < issues.length; i++) ...[
+                                    if (i > 0)
+                                      const Divider(height: 1, indent: 56),
+                                    _issueRow(theme, issues[i]),
+                                  ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
-                ),
-        ),
+                  ),
+          ),
         ),
       ),
     );
@@ -243,9 +257,7 @@ class _PasswordHealthPageState extends State<PasswordHealthPage> {
 
   Widget _issueRow(ThemeData theme, _Issue issue) {
     final reused = issue.severity == 1;
-    final color = reused
-        ? const Color(0xFFFF9F0A)
-        : const Color(0xFFFF453A);
+    final color = reused ? const Color(0xFFFF9F0A) : const Color(0xFFFF453A);
     return InkWell(
       onTap: () async {
         await showEditEntrySheet(context, issue.entry);
