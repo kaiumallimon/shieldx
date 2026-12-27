@@ -226,7 +226,12 @@ class SettingsPage extends StatelessWidget {
         // the new password, not just the local file.
         await SyncService.instance.autoSync();
       }
-      showAppSnackBar(null, 'Master password changed.', messenger: messenger);
+      showAppSnackBar(
+        null,
+        'Master password changed.',
+        messenger: messenger,
+        type: AppSnackBarType.success,
+      );
     } catch (_) {
       if (syncUpdated) {
         // Local change failed after the server moved: roll the server
@@ -242,6 +247,7 @@ class SettingsPage extends StatelessWidget {
         null,
         'Could not change password. Check current password.',
         messenger: messenger,
+        type: AppSnackBarType.error,
       );
     }
     // Keep bloc referenced so lint stays quiet about unused reads.
