@@ -85,10 +85,10 @@ packages:
     dependency: "direct main"
     description:
       name: collapsible_floating_nav
-      sha256: f7080ae509e60c24ed96e0dc66c01729fa191fd3da300256ebaa527c5688d687
+      sha256: "927ea3772a80b1dcd5d8d57e24222a7437eca0db1f75a768cd6d3f36563c5c0c"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.2"
+    version: "0.1.3"
   collection:
     dependency: transitive
     description:
