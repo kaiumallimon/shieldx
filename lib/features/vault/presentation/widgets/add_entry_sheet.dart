@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
+import 'package:shieldx/features/generator/presentation/widgets/password_strength.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
+import 'package:shieldx/src/rust/api/generator_api.dart';
 
 Future<void> showAddEntrySheet(BuildContext context) async {
   final bloc = context.read<VaultBloc>();
@@ -59,6 +61,18 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
     _url.dispose();
     _notes.dispose();
     super.dispose();
+  }
+
+  Future<void> _generate() async {
+    final generated = await generatePassword(
+      length: 16,
+      lowercase: true,
+      uppercase: true,
+      numbers: true,
+      symbols: true,
+    );
+    if (!mounted) return;
+    setState(() => _password.text = generated);
   }
 
   void _save() {
@@ -122,6 +136,19 @@ class _AddEntrySheetState extends State<_AddEntrySheet> {
             hintText: 'Enter password',
             obscureText: true,
             showVisibilityToggle: true,
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: PasswordStrength(password: _password.text)),
+              const SizedBox(width: 10),
+              TextButton.icon(
+                onPressed: _generate,
+                icon: const Icon(FluentIcons.wand_24_regular, size: 18),
+                label: const Text('Generate'),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           AppTextField(

@@ -16,6 +16,7 @@ class AppTextField extends StatefulWidget {
     this.keyboardType,
     this.textInputAction,
     this.onSubmitted,
+    this.onChanged,
     this.minLines,
     this.maxLines = 1,
   });
@@ -30,6 +31,7 @@ class AppTextField extends StatefulWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
   final int? minLines;
   final int? maxLines;
 
@@ -98,6 +100,7 @@ class _AppTextFieldState extends State<AppTextField> {
           keyboardType: widget.keyboardType,
           textInputAction: widget.textInputAction,
           onSubmitted: widget.onSubmitted,
+          onChanged: widget.onChanged,
           minLines: widget.minLines,
           maxLines: widget.maxLines,
           style: const TextStyle(fontSize: 14),
