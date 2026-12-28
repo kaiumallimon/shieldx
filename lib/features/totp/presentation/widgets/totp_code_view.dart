@@ -10,6 +10,45 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:shieldx/src/rust/api/vault_api.dart' as rust;
 
+/// One shared 1 second ticker for every TOTP row, instead of a timer
+/// per row. Refcounted: starts with the first row, stops with the last.
+class TotpTicker {
+  TotpTicker._();
+
+  static final ValueNotifier<int> seconds = ValueNotifier<int>(_remaining());
+  static Timer? _timer;
+  static Timer? _alignTimer;
+  static int _refs = 0;
+
+  static int _remaining() =>
+      30 - (DateTime.now().millisecondsSinceEpoch ~/ 1000) % 30;
+
+  static void acquire() {
+    _refs++;
+    if (_timer != null) return;
+    seconds.value = _remaining();
+    // Align to the wall-clock second so the pie flips with real time.
+    final ms = DateTime.now().millisecondsSinceEpoch % 1000;
+    _alignTimer = Timer(Duration(milliseconds: 1000 - ms), () {
+      seconds.value = _remaining();
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        seconds.value = _remaining();
+      });
+    });
+  }
+
+  static void release() {
+    _refs--;
+    if (_refs <= 0) {
+      _refs = 0;
+      _timer?.cancel();
+      _timer = null;
+      _alignTimer?.cancel();
+      _alignTimer = null;
+    }
+  }
+}
+
 /// Live TOTP code for one entry: grouped digits, countdown, tap to copy.
 /// The secret never leaves Rust; only the current code is fetched.
 class TotpCodeView extends StatefulWidget {
@@ -31,22 +70,36 @@ class TotpCodeView extends StatefulWidget {
 }
 
 class _TotpCodeViewState extends State<TotpCodeView> {
-  Timer? _timer;
   Timer? _clipboardTimer;
   rust.TotpCode? _totp;
+  int _window = -1;
 
   @override
   void initState() {
     super.initState();
-    _refresh();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _refresh());
+    TotpTicker.acquire();
+    TotpTicker.seconds.addListener(_onTick);
+    _onTick();
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    TotpTicker.seconds.removeListener(_onTick);
+    TotpTicker.release();
     _clipboardTimer?.cancel();
     super.dispose();
+  }
+
+  /// Rebuilds for the countdown every second, but only fetches a new
+  /// code from Rust when the 30 second window rolls over.
+  void _onTick() {
+    final window = DateTime.now().millisecondsSinceEpoch ~/ 30000;
+    if (window != _window) {
+      _window = window;
+      _refresh();
+    } else if (mounted) {
+      setState(() {});
+    }
   }
 
   Future<void> _refresh() async {
@@ -87,7 +140,7 @@ class _TotpCodeViewState extends State<TotpCodeView> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final remaining = _totp?.secondsRemaining ?? 30;
+    final remaining = TotpTicker.seconds.value;
     final expiring = remaining <= 5;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,

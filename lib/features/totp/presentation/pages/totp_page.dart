@@ -63,100 +63,128 @@ class _TotpPageState extends State<TotpPage> {
           body: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  MediaQuery.paddingOf(context).top + 66,
-                  16,
-                  120,
-                ),
-                children: [
-                  if (entries.isEmpty)
-                    SizedBox(
-                      height:
-                          MediaQuery.sizeOf(context).height -
-                          MediaQuery.paddingOf(context).top -
-                          66 -
-                          120,
-                      child: Center(child: _emptyState(context)),
-                    )
-                  else ...[
-                    AppSearchField(
-                      hintText: 'Search codes',
-                      onChanged: (value) => setState(() => _query = value),
+              child: CustomScrollView(
+                physics: const BouncingScrollPhysics(),
+                slivers: [
+                  SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                      16,
+                      MediaQuery.paddingOf(context).top + 66,
+                      16,
+                      0,
                     ),
-                    const SizedBox(height: 14),
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: SlidingPills(
-                        items: [
-                          const SlidingPillItem(label: 'All'),
-                          const SlidingPillItem(
-                            label: 'Favourites',
-                            icon: Icon(
-                              FluentIcons.star_24_filled,
-                              size: 14,
-                              color: Color(0xFFFF9F0A),
-                            ),
-                          ),
-                          for (final category in usedCategories)
-                            SlidingPillItem(label: category),
-                        ],
-                        selectedIndex: switch (_filter) {
-                          '' => 0,
-                          'favourites' => 1,
-                          _ => 2 + usedCategories.indexOf(_filter),
-                        },
-                        onChanged: (index) => setState(
-                          () => _filter = switch (index) {
-                            0 => '',
-                            1 => 'favourites',
-                            _ => usedCategories[index - 2],
-                          },
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    if (filtered.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 40),
-                        child: Text(
-                          'No codes match.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: theme.colorScheme.onSurface.withValues(
-                              alpha: 0.55,
-                            ),
-                          ),
-                        ),
-                      )
-                    else
-                      Container(
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surface,
-                          borderRadius: BorderRadius.circular(26),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(26),
-                          child: Column(
-                            children: [
-                              for (var i = 0; i < filtered.length; i++) ...[
-                                if (i > 0)
-                                  Divider(
-                                    height: 1,
-                                    thickness: 1,
-                                    indent: 18,
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.08),
+                    sliver: SliverToBoxAdapter(
+                      child: entries.isEmpty
+                          ? SizedBox(
+                              height:
+                                  MediaQuery.sizeOf(context).height -
+                                  MediaQuery.paddingOf(context).top -
+                                  66 -
+                                  120,
+                              child: Center(child: _emptyState(context)),
+                            )
+                          : Column(
+                              children: [
+                                AppSearchField(
+                                  hintText: 'Search codes',
+                                  onChanged: (value) =>
+                                      setState(() => _query = value),
+                                ),
+                                const SizedBox(height: 14),
+                                SingleChildScrollView(
+                                  scrollDirection: Axis.horizontal,
+                                  child: SlidingPills(
+                                    items: [
+                                      const SlidingPillItem(label: 'All'),
+                                      const SlidingPillItem(
+                                        label: 'Favourites',
+                                        icon: Icon(
+                                          FluentIcons.star_24_filled,
+                                          size: 14,
+                                          color: Color(0xFFFF9F0A),
+                                        ),
+                                      ),
+                                      for (final category in usedCategories)
+                                        SlidingPillItem(label: category),
+                                    ],
+                                    selectedIndex: switch (_filter) {
+                                      '' => 0,
+                                      'favourites' => 1,
+                                      _ => 2 + usedCategories.indexOf(_filter),
+                                    },
+                                    onChanged: (index) => setState(
+                                      () => _filter = switch (index) {
+                                        0 => '',
+                                        1 => 'favourites',
+                                        _ => usedCategories[index - 2],
+                                      },
+                                    ),
                                   ),
-                                _dismissibleRow(context, filtered[i]),
+                                ),
+                                const SizedBox(height: 16),
+                                if (filtered.isEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 40),
+                                    child: Text(
+                                      'No codes match.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.55),
+                                      ),
+                                    ),
+                                  ),
                               ],
-                            ],
-                          ),
-                        ),
+                            ),
+                    ),
+                  ),
+                  if (entries.isNotEmpty && filtered.isNotEmpty)
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+                      sliver: SliverList.builder(
+                        itemCount: filtered.length,
+                        itemBuilder: (context, i) {
+                          final radius = BorderRadius.vertical(
+                            top: i == 0
+                                ? const Radius.circular(26)
+                                : Radius.zero,
+                            bottom: i == filtered.length - 1
+                                ? const Radius.circular(26)
+                                : Radius.zero,
+                          );
+                          return Container(
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.surface,
+                              borderRadius: radius,
+                            ),
+                            child: ClipRRect(
+                              borderRadius: radius,
+                              child: Column(
+                                children: [
+                                  if (i > 0)
+                                    Divider(
+                                      height: 1,
+                                      thickness: 1,
+                                      indent: 18,
+                                      color: theme.colorScheme.onSurface
+                                          .withValues(alpha: 0.08),
+                                    ),
+                                  RepaintBoundary(
+                                    child: _dismissibleRow(
+                                      context,
+                                      filtered[i],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                  ],
+                    )
+                  else
+                    const SliverToBoxAdapter(child: SizedBox(height: 120)),
                 ],
               ),
             ),
