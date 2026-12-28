@@ -147,4 +147,4 @@ The backend lives in [`server/`](server/) — a Cloudflare Worker with a D1 data
 
 ## License
 
-No license has been chosen yet. All rights reserved until one is added.
+ShieldX is released under the [MIT License](LICENSE).
