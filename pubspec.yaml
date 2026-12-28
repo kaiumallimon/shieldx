@@ -1,7 +1,10 @@
 name: shieldx
-description: "ShieldX is a fully local, offline password manager. Your vault is encrypted on-device with Argon2id and XChaCha20-Poly1305 through a Rust core. No accounts, no cloud, no tracking."
+description: "ShieldX is a local-first password manager with a built-in authenticator. Your vault is encrypted on-device with Argon2id and XChaCha20-Poly1305 through a Rust core. No account required; optional encrypted sync."
 publish_to: 'none'
 version: 1.0.0+1
+homepage: https://github.com/kaiumallimon/shieldx
+repository: https://github.com/kaiumallimon/shieldx
+issue_tracker: https://github.com/kaiumallimon/shieldx/issues
 
 environment:
   sdk: ^3.14.4
