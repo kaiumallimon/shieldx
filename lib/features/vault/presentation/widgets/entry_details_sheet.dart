@@ -3,9 +3,9 @@ import 'package:shieldx/core/widgets/app_snack_bar.dart';
 
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shieldx/core/security/clipboard_guard.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/features/vault/domain/entities/vault_entry.dart';
 import 'package:shieldx/features/vault/presentation/bloc/vault_bloc.dart';
@@ -42,24 +42,10 @@ class _EntryDetailsSheet extends StatefulWidget {
 
 class _EntryDetailsSheetState extends State<_EntryDetailsSheet> {
   bool _visible = false;
-  Timer? _clipboardTimer;
-
-  @override
-  void dispose() {
-    _clipboardTimer?.cancel();
-    super.dispose();
-  }
 
   Future<void> _copyPassword(String password) async {
     final clearSeconds = context.read<SettingsCubit>().state.clipboardSeconds;
-    await Clipboard.setData(ClipboardData(text: password));
-    _clipboardTimer?.cancel();
-    _clipboardTimer = Timer(Duration(seconds: clearSeconds), () async {
-      final data = await Clipboard.getData(Clipboard.kTextPlain);
-      if (data?.text == password) {
-        await Clipboard.setData(const ClipboardData(text: ''));
-      }
-    });
+    await ClipboardGuard.copy(password, clearSeconds);
     if (!mounted) return;
     showAppSnackBar(
       context,

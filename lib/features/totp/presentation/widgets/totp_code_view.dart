@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:shieldx/core/security/clipboard_guard.dart';
 import 'package:shieldx/core/widgets/app_snack_bar.dart';
 
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/features/settings/presentation/cubit/settings_cubit.dart';
@@ -70,7 +70,6 @@ class TotpCodeView extends StatefulWidget {
 }
 
 class _TotpCodeViewState extends State<TotpCodeView> {
-  Timer? _clipboardTimer;
   rust.TotpCode? _totp;
   int _window = -1;
 
@@ -86,7 +85,6 @@ class _TotpCodeViewState extends State<TotpCodeView> {
   void dispose() {
     TotpTicker.seconds.removeListener(_onTick);
     TotpTicker.release();
-    _clipboardTimer?.cancel();
     super.dispose();
   }
 
@@ -115,14 +113,7 @@ class _TotpCodeViewState extends State<TotpCodeView> {
     final code = _totp?.code;
     if (code == null) return;
     final clearSeconds = context.read<SettingsCubit>().state.clipboardSeconds;
-    await Clipboard.setData(ClipboardData(text: code));
-    _clipboardTimer?.cancel();
-    _clipboardTimer = Timer(Duration(seconds: clearSeconds), () async {
-      final data = await Clipboard.getData(Clipboard.kTextPlain);
-      if (data?.text == code) {
-        await Clipboard.setData(const ClipboardData(text: ''));
-      }
-    });
+    await ClipboardGuard.copy(code, clearSeconds);
     if (!mounted) return;
     showAppSnackBar(
       context,

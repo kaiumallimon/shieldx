@@ -4,9 +4,9 @@ import 'package:shieldx/core/widgets/app_snack_bar.dart';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shieldx/core/security/clipboard_guard.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
 import 'package:shieldx/core/widgets/sliding_pills.dart';
 import 'package:shieldx/features/generator/presentation/widgets/password_strength.dart';
@@ -113,21 +113,13 @@ class _GeneratorPageState extends State<GeneratorPage> {
   }
 
   Future<void> _copy(String value) async {
-    await Clipboard.setData(ClipboardData(text: value));
+    final clearSeconds = context.read<SettingsCubit>().state.clipboardSeconds;
+    await ClipboardGuard.copy(value, clearSeconds);
     if (!mounted) return;
     showAppSnackBar(
       context,
       'Password copied. Clipboard clears in '
-      '${context.read<SettingsCubit>().state.clipboardSeconds} seconds.',
-    );
-    Future.delayed(
-      Duration(seconds: context.read<SettingsCubit>().state.clipboardSeconds),
-      () async {
-        final data = await Clipboard.getData(Clipboard.kTextPlain);
-        if (data?.text == value) {
-          await Clipboard.setData(const ClipboardData(text: ''));
-        }
-      },
+      '$clearSeconds seconds.',
     );
   }
 
