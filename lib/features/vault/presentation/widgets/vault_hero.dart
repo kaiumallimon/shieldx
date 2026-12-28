@@ -1,5 +1,6 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shieldx/core/widgets/shieldx_mark.dart';
 
 class VaultHero extends StatelessWidget {
   const VaultHero({
@@ -45,26 +46,7 @@ class VaultHero extends StatelessWidget {
         borderRadius: BorderRadius.circular(32),
         child: Stack(
           children: [
-            Positioned(
-              right: 18,
-              top: 18,
-              child: Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: isDark ? blue.withValues(alpha: 0.18) : blue,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: blue.withValues(alpha: isDark ? 0.35 : 0),
-                  ),
-                ),
-                child: Icon(
-                  FluentIcons.shield_24_filled,
-                  size: 26,
-                  color: isDark ? const Color(0xFF64B5FF) : Colors.white,
-                ),
-              ),
-            ),
+            Positioned(right: 18, top: 18, child: const ShieldXMark(size: 52)),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 22),
               child: Column(

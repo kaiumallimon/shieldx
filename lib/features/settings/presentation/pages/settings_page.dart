@@ -15,6 +15,7 @@ import 'package:shieldx/core/security/biometric_unlock.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/core/widgets/app_top_bar.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
+import 'package:shieldx/core/widgets/shieldx_mark.dart';
 import 'package:shieldx/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:shieldx/features/sync/data/sync_service.dart';
 import 'package:shieldx/features/sync/presentation/widgets/sync_section.dart';
@@ -1152,21 +1153,7 @@ class _AboutSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Center(
-            child: Container(
-              width: 72,
-              height: 72,
-              decoration: const BoxDecoration(
-                color: Color(0xFF007AFF),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                FluentIcons.shield_keyhole_24_filled,
-                size: 36,
-                color: Colors.white,
-              ),
-            ),
-          ),
+          const Center(child: ShieldXMark(size: 72)),
           const SizedBox(height: 14),
           Text(
             'ShieldX',

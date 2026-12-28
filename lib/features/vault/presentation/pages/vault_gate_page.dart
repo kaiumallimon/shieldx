@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/security/biometric_unlock.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
+import 'package:shieldx/core/widgets/shieldx_mark.dart';
 import 'package:shieldx/core/widgets/app_loading.dart';
 import 'package:shieldx/core/widgets/app_snack_bar.dart';
 import 'package:shieldx/features/sync/data/sync_service.dart';
@@ -391,11 +392,7 @@ class _LockedViewState extends State<_LockedView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
-                  FluentIcons.shield_24_regular,
-                  size: 56,
-                  color: Color(0xFF007AFF),
-                ),
+                const Center(child: ShieldXMark(size: 72)),
                 const SizedBox(height: 16),
                 Text(
                   'ShieldX',
@@ -410,7 +407,11 @@ class _LockedViewState extends State<_LockedView> {
                   'device. Create an account to sync them, or keep '
                   'everything offline.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75), height: 1.4),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface
+                        .withValues(alpha: 0.75),
+                    height: 1.4,
+                  ),
                 ),
                 if (_localError != null) ...[
                   const SizedBox(height: 14),
@@ -482,11 +483,7 @@ class _LockedViewState extends State<_LockedView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
-                  FluentIcons.shield_24_regular,
-                  size: 56,
-                  color: Color(0xFF007AFF),
-                ),
+                const Center(child: ShieldXMark(size: 72)),
                 const SizedBox(height: 16),
                 Text(
                   'ShieldX',
@@ -502,7 +499,11 @@ class _LockedViewState extends State<_LockedView> {
                       ? 'Create your account. Your master password never leaves this device, and there is no recovery if you forget it.'
                       : 'Create a master password. It never leaves this device, and there is no recovery if you forget it.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75), height: 1.4),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface
+                        .withValues(alpha: 0.75),
+                    height: 1.4,
+                  ),
                 ),
                 const SizedBox(height: 28),
                 if (!exists && _mode == 'createAccount') ...[
