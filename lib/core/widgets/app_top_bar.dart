@@ -45,6 +45,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     final bg = theme.scaffoldBackgroundColor;
     final topPadding = MediaQuery.paddingOf(context).top;
     final shouldCenter = centerTitle ?? onBack != null;
+    final hasTitle = title != null && title!.trim().isNotEmpty;
 
     return SizedBox(
       height: topPadding + 54,
@@ -104,7 +105,9 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                       const SizedBox(width: 10),
                     ],
                     Expanded(
-                      child: shouldCenter
+                      child: !hasTitle
+                          ? const SizedBox.shrink()
+                          : shouldCenter
                           ? Center(
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
