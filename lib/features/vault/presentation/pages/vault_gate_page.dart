@@ -8,6 +8,7 @@ import 'package:shieldx/core/router/app_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shieldx/core/security/biometric_unlock.dart';
 import 'package:shieldx/core/widgets/app_text_field.dart';
+import 'package:shieldx/core/widgets/app_top_bar.dart';
 import 'package:shieldx/core/widgets/modal_sheet.dart';
 import 'package:shieldx/core/widgets/shieldx_mark.dart';
 import 'package:shieldx/core/widgets/app_loading.dart';
@@ -488,6 +489,17 @@ class _LockedViewState extends State<_LockedView> {
     if (!exists && _mode == 'welcome') return _welcome(context);
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: exists
+          ? null
+          : AppTopBar(
+              onBack: _creatingAccount
+                  ? null
+                  : () => setState(() {
+                      _mode = 'welcome';
+                      _localError = null;
+                    }),
+            ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -497,39 +509,6 @@ class _LockedViewState extends State<_LockedView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!exists) ...[
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Material(
-                      color: Theme.of(context).colorScheme.surface,
-                      shape: CircleBorder(
-                        side: BorderSide(
-                          color: Theme.of(context).brightness == Brightness.dark
-                              ? Colors.white.withValues(alpha: 0.14)
-                              : Colors.black.withValues(alpha: 0.08),
-                        ),
-                      ),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: _creatingAccount
-                            ? null
-                            : () => setState(() {
-                                _mode = 'welcome';
-                                _localError = null;
-                              }),
-                        child: const SizedBox(
-                          width: 48,
-                          height: 48,
-                          child: Icon(
-                            FluentIcons.arrow_left_24_regular,
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                ],
                 const Center(child: ShieldXMark(size: 72)),
                 const SizedBox(height: 16),
                 Text(
