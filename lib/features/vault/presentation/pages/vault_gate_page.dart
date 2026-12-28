@@ -323,7 +323,9 @@ class _LockedViewState extends State<_LockedView> {
                               body,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
+                                color: theme.colorScheme.onSurface.withValues(
+                                  alpha: 0.75,
+                                ),
                                 height: 1.5,
                                 fontSize: 15,
                               ),
@@ -419,7 +421,11 @@ class _LockedViewState extends State<_LockedView> {
                   'device. Create an account to sync them, or keep '
                   'everything offline.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75), height: 1.4),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface
+                        .withValues(alpha: 0.75),
+                    height: 1.4,
+                  ),
                 ),
                 if (_localError != null) ...[
                   const SizedBox(height: 14),
@@ -491,6 +497,39 @@ class _LockedViewState extends State<_LockedView> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (!exists) ...[
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Material(
+                      color: Theme.of(context).colorScheme.surface,
+                      shape: CircleBorder(
+                        side: BorderSide(
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.white.withValues(alpha: 0.14)
+                              : Colors.black.withValues(alpha: 0.08),
+                        ),
+                      ),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: _creatingAccount
+                            ? null
+                            : () => setState(() {
+                                _mode = 'welcome';
+                                _localError = null;
+                              }),
+                        child: const SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: Icon(
+                            FluentIcons.arrow_left_24_regular,
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
                 const Center(child: ShieldXMark(size: 72)),
                 const SizedBox(height: 16),
                 Text(
@@ -507,7 +546,11 @@ class _LockedViewState extends State<_LockedView> {
                       ? 'Create your account. Your master password never leaves this device, and there is no recovery if you forget it.'
                       : 'Create a master password. It never leaves this device, and there is no recovery if you forget it.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75), height: 1.4),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface
+                        .withValues(alpha: 0.75),
+                    height: 1.4,
+                  ),
                 ),
                 const SizedBox(height: 28),
                 if (!exists && _mode == 'createAccount') ...[
@@ -577,26 +620,6 @@ class _LockedViewState extends State<_LockedView> {
                               : 'Create vault',
                         ),
                 ),
-                if (!exists) ...[
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: _creatingAccount
-                        ? null
-                        : () => setState(() {
-                            _mode = 'welcome';
-                            _localError = null;
-                          }),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.primary
-                          .withValues(alpha: 0.12),
-                      foregroundColor: Theme.of(context).colorScheme.primary,
-                      overlayColor: Colors.transparent,
-                      shadowColor: Colors.transparent,
-                      splashFactory: NoSplash.splashFactory,
-                    ),
-                    child: const Text('Back'),
-                  ),
-                ],
                 if (exists && _biometricLabel != null) ...[
                   const SizedBox(height: 12),
                   FilledButton.icon(
