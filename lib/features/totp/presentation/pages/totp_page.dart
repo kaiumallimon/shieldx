@@ -84,6 +84,7 @@ class _TotpPageState extends State<TotpPage> {
                               child: Center(child: _emptyState(context)),
                             )
                           : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 AppSearchField(
                                   hintText: 'Search codes',
@@ -110,7 +111,8 @@ class _TotpPageState extends State<TotpPage> {
                                     selectedIndex: switch (_filter) {
                                       '' => 0,
                                       'favourites' => 1,
-                                      _ => 2 + usedCategories.indexOf(_filter),
+                                      _ =>
+                                        2 + usedCategories.indexOf(_filter),
                                     },
                                     onChanged: (index) => setState(
                                       () => _filter = switch (index) {
@@ -184,7 +186,9 @@ class _TotpPageState extends State<TotpPage> {
                       ),
                     )
                   else
-                    const SliverToBoxAdapter(child: SizedBox(height: 120)),
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: 120),
+                    ),
                 ],
               ),
             ),
