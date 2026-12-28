@@ -311,7 +311,7 @@ class _LockedViewState extends State<_LockedView> {
                               body,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                color: Colors.grey.shade400,
+                                color: theme.colorScheme.onSurface.withValues(alpha: 0.75),
                                 height: 1.5,
                                 fontSize: 15,
                               ),
@@ -407,11 +407,7 @@ class _LockedViewState extends State<_LockedView> {
                   'device. Create an account to sync them, or keep '
                   'everything offline.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface
-                        .withValues(alpha: 0.75),
-                    height: 1.4,
-                  ),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75), height: 1.4),
                 ),
                 if (_localError != null) ...[
                   const SizedBox(height: 14),
@@ -499,11 +495,7 @@ class _LockedViewState extends State<_LockedView> {
                       ? 'Create your account. Your master password never leaves this device, and there is no recovery if you forget it.'
                       : 'Create a master password. It never leaves this device, and there is no recovery if you forget it.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurface
-                        .withValues(alpha: 0.75),
-                    height: 1.4,
-                  ),
+                  style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75), height: 1.4),
                 ),
                 const SizedBox(height: 28),
                 if (!exists && _mode == 'createAccount') ...[
